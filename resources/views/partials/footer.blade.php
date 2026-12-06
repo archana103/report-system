@@ -42,6 +42,7 @@
       <a href="/">Home</a>
       <a href="/about-us">About Us</a>
       <a href="/reports">Reports</a>
+      <a href="/price-tracker">Price Tracker</a>
       <a href="/blogs">Blogs</a>
       <a href="/qualitative-services">Qualitative Services</a>
       <a href="/press-releases">PR</a>

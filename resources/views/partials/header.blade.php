@@ -29,6 +29,7 @@
         @endforeach
       </div>
     </div>
+    <a href="{{ url('/price-tracker') }}" class="{{ request()->is('price-tracker*') ? 'active' : '' }}">Price Tracker</a>
     <a href="/qualitative-services" class="{{ request()->routeIs('qualitative.services') ? 'active' : '' }}">Qualitative Services</a>
     <div class="dropdown-menu-container">
       <a href="javascript:void(0)" class="dropdown-trigger {{ request()->routeIs('press-releases.*') || request()->routeIs('blogs.*') || request()->is('case-studies*') ? 'active' : '' }}">

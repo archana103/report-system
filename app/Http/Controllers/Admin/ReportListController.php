@@ -49,7 +49,7 @@ class ReportListController extends Controller
      */
     public function index(Request $request)
     {
-        $query = ReportList::with('reportCategory:id,name');
+        $query = ReportList::with(['reportCategory:id,name', 'priceTracker:id,report_id,is_active']);
 
         if ($request->has('search') && $request->search != '') {
             $query->where('name', 'like', '%' . $request->search . '%');

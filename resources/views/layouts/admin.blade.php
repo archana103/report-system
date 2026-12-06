@@ -114,7 +114,7 @@
 
                 {{-- Report Management Accordion --}}
                 @php
-                    $isReportMgmtActive = request()->is('admin/top-selling-reports') || request()->is('admin/report-methodology');
+                    $isReportMgmtActive = request()->is('admin/top-selling-reports') || request()->is('admin/report-methodology') || request()->is('admin/price-trackers*');
                 @endphp
                 <div>
                     <button
@@ -136,6 +136,7 @@
                         <div class="absolute left-6 top-0 bottom-0 w-px bg-gray-700"></div>
 
                         <a href="{{ url('/admin/top-selling-reports') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/top-selling-reports') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Top Selling Reports</a>
+                        <a href="{{ url('/admin/price-trackers') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/price-trackers*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Price Trackers</a>
                         <a href="{{ url('/admin/report-methodology') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/report-methodology') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Report Methodology</a>
                     </div>
                 </div>
@@ -171,7 +172,7 @@
 
                 {{-- Contact Accordion --}}
                 @php
-                    $isContactActive = request()->is('admin/contact-us') || request()->is('admin/request-form') || request()->is('admin/newsletters');
+                    $isContactActive = request()->is('admin/contact-us') || request()->is('admin/request-form') || request()->is('admin/newsletters') || request()->is('admin/price-tracker-leads*');
                 @endphp
                 <div>
                     <button
@@ -195,6 +196,7 @@
                         <a href="{{ url('/admin/contact-us') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/contact-us') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Contact Us Data</a>
                         <a href="{{ url('/admin/request-form') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/request-form') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Request Form Data</a>
                         <a href="{{ url('/admin/newsletters') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/newsletters') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Newsletter Data</a>
+                        <a href="{{ url('/admin/price-tracker-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/price-tracker-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Price Tracker Leads</a>
                     </div>
                 </div>
 
@@ -281,7 +283,6 @@
                         <a href="{{ url('/admin/case-study-details') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/case-study-details') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Case Study Details</a>
                     </div>
                 </div>
-
 
 
 

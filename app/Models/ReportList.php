@@ -25,6 +25,17 @@ class ReportList extends Model
     {
         return $this->hasOne(ReportDetail::class, 'report_list_id');
     }
+
+    public function priceTracker()
+    {
+        return $this->hasOne(PriceTracker::class, 'report_id');
+    }
+
+    // Kept for compatibility; a report has at most one tracker.
+    public function priceTrackers()
+    {
+        return $this->hasMany(PriceTracker::class, 'report_id');
+    }
     protected static function booted()
 {
     $bumpVersion = function () {

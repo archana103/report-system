@@ -1,6 +1,13 @@
 @extends('layouts.public')
 
 @section('content')
+@php
+  // Price tracker linked to this report (only when the report has an active tracker with data)
+  $ptService = app(\App\Services\PriceTrackerPublicService::class);
+  $ptUnlocked = $ptService->hasAccess(request());
+  $ptTracker = $report->report_list_id ? $ptService->forReport((int) $report->report_list_id, $ptUnlocked) : null;
+  $ptPayload = $ptTracker ? $ptService->payload([$ptTracker], $ptTracker['slug'], $ptUnlocked, request(), 'embed') : null;
+@endphp
 <div class="report-detail-page">
   <header class="detail-hero-banner">
     <div class="breadcrumb-container"
@@ -61,9 +68,12 @@
     <section class="main-content-column">
       <!-- Tabs Nav -->
       <div class="tabs-navigation-wrapper">
-        @php($activeTab = in_array(request('tab'), ['toc', 'methodology']) ? request('tab') : 'overview')
+        @php($activeTab = in_array(request('tab'), array_merge(['toc', 'methodology'], $ptTracker ? ['price-tracker'] : [])) ? request('tab') : 'overview')
         <div class="tabs-btn-group">
           <a href="?tab=overview" class="tab-nav-btn {{ $activeTab === 'overview' ? 'active-tab' : '' }}">Overview</a>
+          @if($ptTracker)
+            <a href="?tab=price-tracker" class="tab-nav-btn {{ $activeTab === 'price-tracker' ? 'active-tab' : '' }}">Price Tracker</a>
+          @endif
           <a href="?tab=toc" class="tab-nav-btn {{ $activeTab === 'toc' ? 'active-tab' : '' }}">Table of Contents</a>
           <a href="?tab=methodology" class="tab-nav-btn {{ $activeTab === 'methodology' ? 'active-tab' : '' }}">Report
             Methodology</a>
@@ -88,9 +98,16 @@
       <div class="tab-pane-content">
         @if($activeTab === 'overview')
           <div class="overview-pane">
+            @if($ptTracker)
+              @include('partials.price-tracker.teaser')
+            @endif
             <div class="dynamic-report-content">
               {!! !empty($report->description) && trim(strip_tags($report->description)) !== '' ? $report->description : '<p>No description available.</p>' !!}
             </div>
+          </div>
+        @elseif($activeTab === 'price-tracker')
+          <div class="price-tracker-pane">
+            @include('partials.price-tracker.embed')
           </div>
         @elseif($activeTab === 'toc')
           <div class="toc-pane">
