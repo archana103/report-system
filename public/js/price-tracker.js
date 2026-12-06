@@ -151,6 +151,12 @@
       return '<span class="pt-it">' + esc(short(t.name, 40)) + ' · ' + esc(t.series[0].name) + '<b>' + money(a[k][1], t) + '</b>' + chg(growth(a, k)) + '</span>';
     }).join('');
     el.innerHTML = items + items;
+    // constant speed (px per second) no matter how many trackers are listed
+    var PX_PER_SEC = 60; // raise to speed up, lower to slow down
+    requestAnimationFrame(function () {
+      var half = el.scrollWidth / 2;
+      if (half > 0) el.style.animationDuration = Math.max(30, Math.round(half / PX_PER_SEC)) + 's';
+    });
   }
   function renderCats() {
     var el = $('ptCats'); if (!el) return;

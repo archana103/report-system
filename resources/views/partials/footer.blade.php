@@ -1,167 +1,103 @@
-<footer class="footer-section">
-  <div class="footer-top">
-    <div>
-      <a class="brand footer-brand" href="/">
-        <img src="{{ env('AWS_URL') }}/assets/images/logo.png" alt="Epignosis Insights Logo" class="brand-logo" />
+<footer class="site-footer">
+  <div class="sf-container sf-main">
+    {{-- Brand + newsletter --}}
+    <div class="sf-col sf-brand">
+      <a class="sf-logo" href="/" aria-label="Epignosis Insights home">
+        <img src="{{ env('AWS_URL') }}/assets/images/logo.png" alt="Epignosis Insights Logo" />
       </a>
-      <p>Delivering data-driven insights to support smarter business decisions.</p>
-      <form id="newsletter-form" class="footer-form" method="POST" action="/newsletter">
+      <p class="sf-tagline">Delivering data-driven insights to support smarter business decisions.</p>
+      <form id="newsletter-form" class="sf-form" method="POST" action="/newsletter">
         @csrf
-        <input type="email" name="email" placeholder="Email Address" required />
-        <button type="submit">Show Now!</button>
+        <input type="email" name="email" placeholder="Email address" aria-label="Email address" required />
+        <button type="submit">Subscribe</button>
       </form>
-      <p id="newsletter-message" style="font-size: 13px; margin-top: 8px; font-weight: 500; display: none;"></p>
+      <p id="newsletter-message" class="sf-form-msg" style="display: none;"></p>
     </div>
 
-    <div class="footer-contact">
-      <div class="contact-info">
-        <p><span><img src="{{ env('AWS_URL') }}/assets/images/footer_icons/icon_mail.png" alt="Location"
-              class="footer-icon-img" /></span>703 Kumar Corporate Building, Pune-411028, India</p>
-        <p><span><img src="{{ env('AWS_URL') }}/assets/images/footer_icons/Icon.png" alt="Email"
-              class="footer-icon-img" /></span>sales@epignosisinsights.com</p>
-        <p><span><img src="{{ env('AWS_URL') }}/assets/images/footer_icons/icon_phone.png" alt="Phone"
-              class="footer-icon-img" /></span>+91 9370865430</p>
-      </div>
-
-      <div class="payment-partners">
-        <h4>Payment Partner</h4>
-        <div class="payment-logos">
-          <img src="{{ env('AWS_URL') }}/assets/images/bank_images/visa.png" alt="Visa" />
-          <img src="{{ env('AWS_URL') }}/assets/images/bank_images/paypal.png" alt="PayPal" />
-          <img src="{{ env('AWS_URL') }}/assets/images/bank_images/mastercard.png" alt="Mastercard" />
-          <img src="{{ env('AWS_URL') }}/assets/images/bank_images/discover.png" alt="Discover" />
-          <img src="{{ env('AWS_URL') }}/assets/images/bank_images/wire_transfer.png" alt="Wire Transfer" />
-          <img src="{{ env('AWS_URL') }}/assets/images/bank_images/american.png" alt="American Express" />
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="footer-links">
-    <nav>
+    {{-- Quick links --}}
+    <nav class="sf-col sf-links" aria-label="Footer navigation">
+      <h4>Company</h4>
       <a href="/">Home</a>
       <a href="/about-us">About Us</a>
       <a href="/reports">Reports</a>
       <a href="/price-tracker">Price Tracker</a>
       <a href="/blogs">Blogs</a>
+    </nav>
+    <nav class="sf-col sf-links" aria-label="More links">
+      <h4>Resources</h4>
       <a href="/qualitative-services">Qualitative Services</a>
-      <a href="/press-releases">PR</a>
+      <a href="/press-releases">Press Releases</a>
       <a href="/faq">FAQ</a>
       <a href="/contact-us">Contact</a>
     </nav>
-    <div class="social-links">
-      <a href="https://www.facebook.com/people/Epignosis-Insights/61591089437924/" target="_blank"
-        rel="noopener noreferrer">
-        <img src="{{ env('AWS_URL') }}/assets/images/footer_icons/facebook.png" alt="Facebook"
-          class="social-icon-img" />
-      </a>
-      <a href="https://www.linkedin.com/company/epignosis-insights/" target="_blank" rel="noopener noreferrer">
-        <img src="{{ env('AWS_URL') }}/assets/images/footer_icons/linkedin.png" alt="LinkedIn"
-          class="social-icon-img" />
-      </a>
-      <a href="https://x.com/epignosisinsigh" target="_blank" rel="noopener noreferrer">
-        <img src="{{ env('AWS_URL') }}/assets/images/footer_icons/x.png" alt="X" class="social-icon-img" />
-      </a>
-      <a href="https://www.instagram.com/epignosisinsights/" target="_blank" rel="noopener noreferrer">
-        <img src="{{ env('AWS_URL') }}/assets/images/footer_icons/instagram.png" alt="Instagram"
-          class="social-icon-img" />
-      </a>
+
+    {{-- Contact + payments --}}
+    <div class="sf-col sf-contact">
+      <h4>Get in touch</h4>
+      <p>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+        <span>703 Kumar Corporate Building, Pune-411028, India</span>
+      </p>
+      <p>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+        <a href="mailto:sales@epignosisinsights.com">sales@epignosisinsights.com</a>
+      </p>
+      <p>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.35 1.9.66 2.8a2 2 0 0 1-.45 2.11L8.05 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.31 1.84.53 2.8.66A2 2 0 0 1 22 16.92Z"/></svg>
+        <a href="tel:+919370865430">+91 9370865430</a>
+      </p>
+      <div class="sf-payments" aria-label="Payment partners">
+        <img src="{{ env('AWS_URL') }}/assets/images/bank_images/visa.png" alt="Visa" loading="lazy" />
+        <img src="{{ env('AWS_URL') }}/assets/images/bank_images/paypal.png" alt="PayPal" loading="lazy" />
+        <img src="{{ env('AWS_URL') }}/assets/images/bank_images/mastercard.png" alt="Mastercard" loading="lazy" />
+        <img src="{{ env('AWS_URL') }}/assets/images/bank_images/discover.png" alt="Discover" loading="lazy" />
+        <img src="{{ env('AWS_URL') }}/assets/images/bank_images/wire_transfer.png" alt="Wire Transfer" loading="lazy" />
+        <img src="{{ env('AWS_URL') }}/assets/images/bank_images/american.png" alt="American Express" loading="lazy" />
+      </div>
     </div>
   </div>
 
-  <div class="footer-bottom">
-    <p>© 2026 epignosisinsights. All rights reserved.</p>
-    <div>
-      <a href="/terms-and-conditions">Terms & Conditions</a>
-      <a href="/privacy-policy">Privacy Policy</a>
+  <div class="sf-bottom">
+    <div class="sf-container sf-bottom-row">
+      <p>© {{ date('Y') }} epignosisinsights. All rights reserved.</p>
+      <div class="sf-social">
+        <a href="https://www.facebook.com/people/Epignosis-Insights/61591089437924/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <img src="{{ env('AWS_URL') }}/assets/images/footer_icons/facebook.png" alt="" />
+        </a>
+        <a href="https://www.linkedin.com/company/epignosis-insights/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <img src="{{ env('AWS_URL') }}/assets/images/footer_icons/linkedin.png" alt="" />
+        </a>
+        <a href="https://x.com/epignosisinsigh" target="_blank" rel="noopener noreferrer" aria-label="X">
+          <img src="{{ env('AWS_URL') }}/assets/images/footer_icons/x.png" alt="" />
+        </a>
+        <a href="https://www.instagram.com/epignosisinsights/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <img src="{{ env('AWS_URL') }}/assets/images/footer_icons/instagram.png" alt="" />
+        </a>
+      </div>
+      <div class="sf-legal">
+        <a href="/terms-and-conditions">Terms &amp; Conditions</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+      </div>
     </div>
   </div>
 </footer>
 
 <button id="scrollToTopBtn" class="upscroll-button" aria-label="Scroll to top" style="display: none;">
-  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 24px; height: 24px" stroke-width="2">
+  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 22px; height: 22px" stroke-width="2">
     <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
   </svg>
 </button>
 
 <script src="{{ asset('js/public.js') }}"></script>
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    var upscrollBtn = document.getElementById("scrollToTopBtn");
-    if (upscrollBtn) {
-        window.addEventListener("scroll", function() {
-            if (window.scrollY > 300) {
-                upscrollBtn.style.display = "flex";
-            } else {
-                upscrollBtn.style.display = "none";
-            }
-        });
-        upscrollBtn.addEventListener("click", function() {
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-    }
+document.addEventListener("DOMContentLoaded", function () {
+  var btn = document.getElementById("scrollToTopBtn");
+  if (!btn) return;
+  window.addEventListener("scroll", function () {
+    btn.style.display = window.scrollY > 300 ? "flex" : "none";
+  });
+  btn.addEventListener("click", function () {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
 });
 </script>
-<style>
-.footer-contact {
-  display: flex;
-  flex-direction: column;
-}
-.payment-partners {
-  margin-top: auto;
-}
-.payment-partners h4 {
-  font-size: 23px;
-  font-weight: 400;
-  margin-bottom: 1rem;
-  color: #ffffff;
-}
-.payment-logos {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-  max-width: 340px;
-}
-.payment-logos img {
-  width: 100%;
-  height: 48px;
-  background-color: #ffffff;
-  padding: 8px 12px;
-  border-radius: 8px;
-  object-fit: contain;
-  box-sizing: border-box;
-}
-
-.upscroll-button {
-  position: fixed;
-  bottom: 40px;
-  right: 40px;
-  width: 50px;
-  height: 50px;
-  border: none;
-  border-radius: 50%;
-  background-color: #0783df;
-  color: white;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  cursor: pointer;
-  z-index: 9999;
-  transition: transform 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
-}
-
-.upscroll-button:hover {
-  background-color: #0566b0;
-  transform: translateY(-3px);
-}
-
-@media (max-width: 560px) {
-  .upscroll-button {
-    bottom: 20px;
-    right: 20px;
-    width: 44px;
-    height: 44px;
-  }
-}
-</style>
