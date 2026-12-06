@@ -218,7 +218,7 @@ class PriceTrackerController extends Controller
         if (str_starts_with($context, 'sample:')) {
             return ['Price request', trim(substr($context, 7)), 'sample'];
         }
-        return ['Unlock', 'Unlocked latest price and forecast', 'unlock'];
+        return ['Forecast request', 'Asked for latest price and forecast', 'unlock'];
     }
 
     protected function leadsQuery(Request $request)

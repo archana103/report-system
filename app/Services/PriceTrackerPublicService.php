@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Cache;
  * Prepares price tracker data for the website.
  *
  * Lock rule: every month up to and including the current month is free.
- * Later months (forecasts) are locked until the visitor fills the unlock form.
+ * The latest month and later months (forecasts) are always locked on the website;
+ * visitors request them with a form and sales sends them by email.
  * Locked prices are never sent to the browser for a locked visitor: only the
  * month names, so the page can draw the locked area.
  */
@@ -21,9 +22,13 @@ class PriceTrackerPublicService
     public const LEAD_COOKIE = 'pt_lead';
     public const ACCESS_DAYS = 30;
 
+    /**
+     * The latest price and forecasts are never shown on the website: visitors request
+     * them with the form and the sales team sends them by email. Always false.
+     */
     public function hasAccess(Request $request): bool
     {
-        return $request->cookie(self::ACCESS_COOKIE) === '1' || $request->session()->get(self::ACCESS_COOKIE) === true;
+        return false;
     }
 
     /** Name / email / company the visitor gave, to pre-fill the alert form. */
@@ -80,7 +85,8 @@ class PriceTrackerPublicService
 
                 return [
                     'id' => $t->id,
-                    'name' => $t->name,
+                    // "Price Tracker" is added by the page itself, so drop it from the name if the admin typed it
+                    'name' => trim(preg_replace('/\s*price\s+tracker\s*$/i', '', $t->name)) ?: $t->name,
                     'slug' => $t->slug,
                     'category' => $t->category,
                     'unit' => $t->unit,

@@ -66,7 +66,10 @@ class PriceTrackerController extends FrontendController
         ]);
     }
 
-    /** Unlock form: saves the lead and gives this browser 30 days of access. */
+    /**
+     * "Get latest price & forecast" form. Saves the lead and emails sales, who send
+     * the prices by hand. Nothing is unlocked on the website.
+     */
     public function unlock(Request $request)
     {
         if ($request->filled('website')) { // hidden honeypot field: bots fill it
@@ -102,16 +105,18 @@ class PriceTrackerController extends FrontendController
             'consent_at' => now(),
         ]);
 
-        $this->notifySales($lead, $tracker, 'Price Tracker Unlock', 'Unlocked forecast prices on the price tracker.');
+        $where = $seriesId ? optional(\App\Models\PriceTrackerRegionSeries::find($seriesId)) : null;
+        $whereText = $where && $where->region ? ' for ' . PriceTracker::regionLabel($where->region) . ($where->country ? ' (' . $where->country . ')' : '') : '';
+        $this->notifySales($lead, $tracker, 'Price Tracker Forecast Request',
+            'Asked for the latest price and forecast' . $whereText . '. These are not shown on the website: please send them by email.');
 
-        $request->session()->put(PriceTrackerPublicService::ACCESS_COOKIE, true);
-        $minutes = PriceTrackerPublicService::ACCESS_DAYS * 24 * 60;
-
-        return response()->json(['ok' => true])
-            ->withCookie(Cookie::make(PriceTrackerPublicService::ACCESS_COOKIE, '1', $minutes))
-            ->withCookie(Cookie::make(PriceTrackerPublicService::LEAD_COOKIE, json_encode([
-                'name' => $data['full_name'], 'email' => $data['work_email'], 'company' => $data['company'],
-            ]), $minutes));
+        // Only remembers name / email / company to pre-fill the other forms
+        return response()->json([
+            'ok' => true,
+            'message' => 'Thank you. Our analyst team will email the latest ' . ($tracker ? $tracker->name . ' ' : '') . 'price and forecast to ' . $data['work_email'] . ' within one business day.',
+        ])->withCookie(Cookie::make(PriceTrackerPublicService::LEAD_COOKIE, json_encode([
+            'name' => $data['full_name'], 'email' => $data['work_email'], 'company' => $data['company'],
+        ]), PriceTrackerPublicService::ACCESS_DAYS * 24 * 60));
     }
 
     /**

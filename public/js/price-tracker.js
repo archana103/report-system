@@ -108,7 +108,7 @@
       lock = '<g data-act="unlock" style="cursor:pointer"><rect x="' + x0 + '" y="' + m.t + '" width="' + zw + '" height="' + ih + '" fill="url(#ptHatch)" stroke="#cfe5f8" rx="6"/>' +
         (bw >= 56 ? '<rect x="' + (cx - bw / 2) + '" y="' + (m.t + ih / 2 - 30) + '" width="' + bw + '" height="60" rx="10" fill="#fff" stroke="#cfe5f8"/>' +
           '<text x="' + cx + '" y="' + (m.t + ih / 2 - 7) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#0783df">' + esc(wide ? o.lockLabel : 'Locked') + '</text>' +
-          '<text x="' + cx + '" y="' + (m.t + ih / 2 + 13) + '" text-anchor="middle" font-size="12" fill="#111827" text-decoration="underline">' + (wide ? 'Unlock free →' : 'Unlock →') + '</text>' : '') + '</g>';
+          '<text x="' + cx + '" y="' + (m.t + ih / 2 + 13) + '" text-anchor="middle" font-size="12" fill="#111827" text-decoration="underline">' + (wide ? 'Request latest price & forecast →' : 'Request →') + '</text>' : '') + '</g>';
     }
     var sv = '';
     o.series.forEach(function (s) {
@@ -217,7 +217,7 @@
 
     function kpi(cls, k1, v, s1, lockBtn) {
       return '<div class="pt-kpi ' + cls + '"><div class="k">' + k1 + '</div><div class="v">' + v + '</div><div class="s">' + s1 + '</div>' +
-        (lockBtn ? '<button type="button" class="pt-lockbtn" data-act="unlock">' + LOCK + ' Unlock free</button>' : '') + '</div>';
+        (lockBtn ? '<button type="button" class="pt-lockbtn" data-act="unlock">' + LOCK + ' Request price</button>' : '') + '</div>';
     }
     var DUMMY = money(freeLast[1], t);   // placeholder under the blur; the real value is not on the page
     var shortL = V.weekly ? function (k) { return 'Wk ' + wlS(k); } : lblL;
@@ -253,7 +253,7 @@
       (t.drivers && t.drivers.length ? '<ul class="pt-drivers">' + t.drivers.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>' : '<p class="pt-meta">Price drivers will be added with the next update.</p>') +
       '<div class="pt-outlook' + (isLocked ? ' locked' : '') + '"><h3>Analyst outlook</h3>' +
       (isLocked
-        ? '<div class="ob"><span class="pt-dir">Firming</span>We expect prices to rise by about 0.0% over the next three months, based on the latest data.</div><button type="button" class="pt-lockbtn" data-act="unlock">' + LOCK + ' Unlock analyst outlook</button>'
+        ? '<div class="ob"><span class="pt-dir">Firming</span>We expect prices to rise by about 0.0% over the next three months, based on the latest data.</div><button type="button" class="pt-lockbtn" data-act="unlock">' + LOCK + ' Request analyst outlook</button>'
         : (ol ? '<div class="ob"><span class="pt-dir" style="background:' + dir[0] + ';color:' + dir[1] + '">' + esc(ol.label) + '</span>' + esc(ol.text) + '</div>' : '<p class="pt-meta">Outlook will be added with the next update.</p>')) +
       '</div></div>' +
       '<div class="pt-card pt-alert"><h3>Never miss a price move</h3><p>Get the ' + esc(t.name) + ' update in your inbox, or an alert when prices drop below your target.</p><ul><li>Monthly and weekly benchmarks for every region</li><li>Alerts when prices fall below your target or drop by your %</li><li>Analyst commentary and outlook</li></ul>' +
@@ -261,7 +261,7 @@
 
     var rows = [], hist = freeA.slice().reverse(), shown = S.rows ? hist.slice(0, S.rows) : hist;
     if (isLocked && latestK) {
-      rows.push('<tr class="lock"><td>' + V.lL(latestK) + ' · latest</td><td class="r"><span class="pt-blur">' + DUMMY + '</span></td><td class="r"><button type="button" class="pt-btn ghost sm" data-act="unlock">' + LOCK + ' Unlock</button></td></tr>');
+      rows.push('<tr class="lock"><td>' + V.lL(latestK) + ' · latest</td><td class="r"><span class="pt-blur">' + DUMMY + '</span></td><td class="r"><button type="button" class="pt-btn ghost sm" data-act="unlock">' + LOCK + ' Request</button></td></tr>');
     } else if (!isLocked) {
       var af = a.concat(f);
       f.slice().reverse().forEach(function (p) { rows.push('<tr><td>' + V.lL(p[0]) + '<span class="pt-pill">Forecast</span></td><td class="r">' + money(p[1], t) + '</td><td class="r">' + chg(vGrowth(V, af, af.indexOf(p))) + '</td></tr>'); });
@@ -365,7 +365,7 @@
   function resetCaptcha() { try { if (window.grecaptcha && S.captchaId !== undefined) window.grecaptcha.reset(S.captchaId); } catch (x) {} }
   var CAPTCHA_HTML = '<div class="pt-captcha"><div id="ptCaptcha"></div></div>';
 
-  // Request prices for a region/country that is not shown on the website (same fields as the unlock form)
+  // Request prices for a region/country that is not shown on the website (same fields as the forecast request form)
   function openPriceRequest(name, kind, regionName) {
     S.req = { name: name, kind: kind, region: regionName || (kind === 'region' ? name : '') };
     loadCaptchaScript(); S.modal = 'sample'; renderModal();
@@ -447,11 +447,11 @@
     var t = BY[S.sel], L = P.lead || {}, b = '';
     if (S.modal === 'unlock') {
       var s = series(t), lm = s.locked_months || [];
-      b = '<form id="ptUnlockForm" novalidate><h2>Unlock price forecasts</h2><p class="sub">Free access to forecast prices' + (lm.length ? ' (' + lblL(lm[0]) + (lm.length > 1 ? ' – ' + lblL(lm[lm.length - 1]) : '') + ')' : '') + ' for all ' + T.length + ' commodities for 30 days.</p>' +
+      b = '<form id="ptUnlockForm" novalidate><h2>Get the latest price and forecast</h2><p class="sub">Share your details and our analyst team will email you the latest ' + esc(t.name) + ' price' + (lm.length > 1 ? ' and the forecast to ' + lblL(lm[lm.length - 1]) : '') + ' within one business day.</p>' +
         field('pt-full_name', 'Full name', 'text', L.name, 'name') + field('pt-work_email', 'Work email', 'email', L.email, 'email') + field('pt-company', 'Company', 'text', L.company, 'organization') +
         '<div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>' +
         '<label class="chk"><input type="checkbox" name="consent" value="1" required> I agree that Epignosis Insights may contact me about this price tracker and related research.</label>' +
-        CAPTCHA_HTML + '<div id="ptErr"></div><div class="row"><button type="button" class="pt-btn ghost" data-act="close">Cancel</button><button type="submit" class="pt-btn primary"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Unlocking…' : 'Unlock now') + '</button></div></form>';
+        CAPTCHA_HTML + '<div id="ptErr"></div><div class="row"><button type="button" class="pt-btn ghost" data-act="close">Cancel</button><button type="submit" class="pt-btn primary"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'Sending…' : 'Send request') + '</button></div></form>';
     } else if (S.modal === 'alert') {
       var at = BY[S.al.slug] || t;
       b = '<form id="ptAlertForm" novalidate><h2>Set a price alert</h2><p class="sub">Choose your condition. We check every new price and email you when it is met.</p>' +
@@ -554,7 +554,10 @@
       S.busy = true; form.querySelector('[type=submit]').disabled = true;
       post(P.endpoints.unlock, d).then(function (res) {
         S.busy = false;
-        if (res.status >= 200 && res.status < 300) { toast('Unlocked. Loading forecast prices…'); location.reload(); }
+        if (res.status >= 200 && res.status < 300) {
+          S.msg = res.body.message || 'Thank you. Our team will email you the latest price and forecast within one business day.';
+          P.lead = { name: d.full_name, email: d.work_email, company: d.company }; S.modal = 'sampleok'; renderModal();
+        }
         else { form.querySelector('[type=submit]').disabled = false; showErr(res); }
       }).catch(function () { S.busy = false; form.querySelector('[type=submit]').disabled = false; showErr({ status: 0, body: {} }); });
     }

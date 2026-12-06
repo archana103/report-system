@@ -26,7 +26,7 @@
     <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-6 relative z-10 gap-4">
         <div>
             <h2 class="text-2xl font-medium text-white tracking-tight">Price Tracker Leads</h2>
-            <p class="text-gray-400 text-sm mt-1">Visitors who unlocked prices, requested prices for another region or country, or set a price alert. Each one is also emailed to sales.</p>
+            <p class="text-gray-400 text-sm mt-1">Visitors who asked for the latest price and forecast, requested prices for another region or country, or set a price alert. Each one is also emailed to sales.</p>
         </div>
         <a href="{{ route('admin.price-tracker-leads.export', request()->query()) }}"
            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors whitespace-nowrap">
@@ -41,7 +41,7 @@
 
     {{-- Type tabs --}}
     <div class="flex flex-wrap gap-2 mb-4 relative z-10">
-        @foreach(['' => ['All', $counts['all']], 'unlock' => ['Unlock', $counts['unlock']], 'sample' => ['Price requests', $counts['sample']], 'alert' => ['Price alerts', $counts['alert']]] as $key => [$label, $n])
+        @foreach(['' => ['All', $counts['all']], 'unlock' => ['Forecast requests', $counts['unlock']], 'sample' => ['Price requests', $counts['sample']], 'alert' => ['Price alerts', $counts['alert']]] as $key => [$label, $n])
             <a href="{{ route('admin.price-tracker-leads.index', array_filter(array_merge(request()->except(['type', 'page']), ['type' => $key]))) }}"
                class="px-4 py-1.5 rounded-full text-sm border transition-colors {{ $tab === $key ? 'bg-indigo-600 border-indigo-500 text-white' : 'border-gray-700 text-gray-300 hover:border-gray-500' }}">
                 {{ $label }} <span class="opacity-70">({{ $n }})</span>

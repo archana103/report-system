@@ -84,4 +84,12 @@
 .view-all-link:hover { background: #eff6ff; color: #1d4ed8; }
 .view-all-link svg { width: 16px; height: 16px; }
 @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+/* Keep the main menu on one line (7 items incl. Price Tracker) on laptop screens */
+.main-nav > a, .main-nav .dropdown-trigger { white-space: nowrap; }
+@media (min-width: 801px) {
+  .main-nav { gap: clamp(14px, 1.6vw, 40px); }
+}
+@media (min-width: 801px) and (max-width: 1440px) {
+  .main-nav { font-size: 14px; }
+}
 </style>
