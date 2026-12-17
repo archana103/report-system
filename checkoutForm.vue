@@ -209,7 +209,7 @@
               <p>Need guidance before buying? We're here for you.</p>
               <div class="help-contact">
                 <span><strong>Email:</strong> sales@epignosisinsights.co</span>
-                <span><strong>Phone:</strong> +91 9370941234</span>
+                <span><strong>Phone:</strong> +91 9370865430</span>
               </div>
               <router-link to="/contact-us" class="contact-support-btn">Contact Support</router-link>
             </div>

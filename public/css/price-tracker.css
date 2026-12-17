@@ -236,3 +236,7 @@
   .pt-modal .pt-seg label { font-size: 12px; padding: 8px 3px; }
 }
 .pt-modal:has(#ptAlertForm) { max-width: 540px; }
+
+/* masked history rows (locked visitors) */
+.pt-table tr.lock[data-act="unlock"] { cursor: pointer; }
+.pt-table tr.lock[data-act="unlock"]:hover td { background: rgba(7,131,223,.05); }

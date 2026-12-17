@@ -189,7 +189,7 @@
 
           <hr class="card-divider" />
           <span class="talk-analyst-title">Talk to Analyst</span>
-          <a href="tel:+919370941234" class="contact-btn-white call-now-btn">Call Now</a>
+          <a href="tel:+919370865430" class="contact-btn-white call-now-btn">Call Now</a>
         </div>
       </div>
 

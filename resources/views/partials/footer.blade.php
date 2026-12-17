@@ -82,6 +82,17 @@
   </div>
 </footer>
 
+@php
+  $waText = "Hi Epignosis Insights, I'd like to know more. (Page: " . url()->current() . ")";
+@endphp
+<a class="wa-float" href="https://wa.me/919370865430?text={{ rawurlencode($waText) }}" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3Zm0 23.4c-2.1 0-4.1-.6-5.8-1.7l-.4-.2-3.8 1.2 1.2-3.7-.3-.4a10.4 10.4 0 0 1-1.7-5.8C5.2 10 10 5.3 16 5.3S26.8 10 26.8 15.8 22 26.4 16 26.4Z"/>
+    <path fill="#fff" d="M21.9 18.5c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.6.2 2.2.1.7-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4Z"/>
+  </svg>
+  <span class="wa-label">Chat with us</span>
+</a>
+
 <button id="scrollToTopBtn" class="upscroll-button" aria-label="Scroll to top" style="display: none;">
   <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 22px; height: 22px" stroke-width="2">
     <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
@@ -101,3 +112,31 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 </script>
+<style>
+.wa-float {
+  position: fixed; right: 28px; bottom: 28px; z-index: 9998;
+  display: inline-flex; align-items: center; gap: 0;
+  height: 54px; min-width: 54px; padding: 0 15px;
+  border-radius: 999px; background: #25d366; color: #fff;
+  text-decoration: none; font-weight: 600; font-size: 14px;
+  box-shadow: 0 8px 24px rgba(37, 211, 102, .35), 0 2px 6px rgba(0,0,0,.15);
+  transition: transform .2s ease, box-shadow .2s ease, gap .25s ease;
+}
+.wa-float svg { width: 24px; height: 24px; flex-shrink: 0; }
+.wa-float .wa-label { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .3s ease; }
+.wa-float:hover { transform: translateY(-2px); gap: 8px; box-shadow: 0 12px 28px rgba(37, 211, 102, .45), 0 2px 6px rgba(0,0,0,.15); }
+.wa-float:hover .wa-label { max-width: 120px; }
+.wa-float::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
+  background: #25d366; animation: waPing 2.4s ease-out infinite;
+}
+@keyframes waPing { 0% { transform: scale(1); opacity: .5; } 70%, 100% { transform: scale(1.35); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .wa-float::before { animation: none; } }
+/* keep scroll-to-top above the WhatsApp button */
+.upscroll-button { bottom: 94px !important; right: 33px !important; }
+@media (max-width: 560px) {
+  .wa-float { right: 16px; bottom: 16px; height: 50px; min-width: 50px; padding: 0 13px; }
+  .upscroll-button { bottom: 78px !important; right: 21px !important; }
+}
+@media print { .wa-float { display: none; } }
+</style>

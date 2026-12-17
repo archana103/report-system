@@ -12,6 +12,17 @@
     <h1>Data-Driven <span>Insights</span> for <span>Smarter Business</span> Decisions</h1>
     <p>Access in-depth market research reports, industry analysis, and future forecasts to stay ahead of the
       competition.</p>
+    <div class="hero-stats" aria-label="Epignosis Insights in numbers">
+      <div class="hero-stat">
+        <strong>500+</strong>
+        <span>Reports</span>
+      </div>
+      <i class="hero-stat-sep" aria-hidden="true"></i>
+      <div class="hero-stat">
+        <strong>50+</strong>
+        <span>Clients</span>
+      </div>
+    </div>
     <div class="hero-buttons">
       <a href="/reports" class="primary-button">Explore Reports</a>
       <a href="/press-releases" class="secondary-button">Press Release</a>
@@ -56,3 +67,18 @@
     </div>
   </div>
 </section>
+<style>
+.hero-stats { display: inline-flex; align-items: center; gap: 22px; margin-top: 22px; padding: 10px 26px; border-radius: 999px; background: rgba(255,255,255,.92); border: 1px solid #e3ecf5; box-shadow: 0 8px 30px rgba(15,23,42,.06); }
+.hero-stat { display: flex; align-items: baseline; gap: 8px; }
+.hero-stat strong { font-size: 26px; font-weight: 700; line-height: 1; color: #0783df; letter-spacing: -.5px; }
+.hero-stat span { font-size: 14px; font-weight: 500; color: #36383e; }
+.hero-stat-sep { width: 1px; height: 26px; background: #d7e2ee; }
+.hero-stats + .hero-buttons { margin-top: 24px; }
+html[data-theme="dark"] .hero-stats { background: rgba(17,26,42,.85); border-color: #26344a; box-shadow: none; }
+html[data-theme="dark"] .hero-stat span { color: #cbd5e1; }
+html[data-theme="dark"] .hero-stat-sep { background: #2c3c55; }
+@media (max-width: 560px) {
+  .hero-stats { gap: 16px; padding: 8px 18px; }
+  .hero-stat strong { font-size: 22px; }
+}
+</style>

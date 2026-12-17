@@ -70,6 +70,7 @@
     if (p[2] !== null && p[2] !== undefined) return p[2];
     var q = pts[k - 1]; return q && mi(p[0]) - mi(q[0]) === 1 ? pct(p[1], q[1]) : null;
   }
+  var FREE_ROWS = 3; // past months/weeks shown in clear to visitors who have not unlocked
   var LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
   function spark(pts, w, h) {
@@ -273,7 +274,15 @@
       f.slice().reverse().forEach(function (p) { rows.push('<tr><td>' + V.lL(p[0]) + '<span class="pt-pill">Forecast</span></td><td class="r">' + money(p[1], t) + '</td><td class="r">' + chg(vGrowth(V, af, af.indexOf(p))) + '</td></tr>'); });
       if (latestP) rows.push('<tr><td>' + V.lL(latestK) + ' · latest</td><td class="r">' + money(latestP[1], t) + '</td><td class="r">' + chg(vGrowth(V, a, lk)) + '</td></tr>');
     }
-    shown.forEach(function (p) { rows.push('<tr><td>' + V.lL(p[0]) + '</td><td class="r">' + money(p[1], t) + '</td><td class="r">' + chg(vGrowth(V, freeA, freeA.indexOf(p))) + '</td></tr>'); });
+    // Visitors who have not unlocked see only the most recent FREE_ROWS past periods; older rows are masked
+    // with a placeholder (the real value is not written into the table).
+    shown.forEach(function (p, i) {
+      if (isLocked && i >= FREE_ROWS) {
+        rows.push('<tr class="lock" data-act="unlock" title="Request access to full price history"><td>' + V.lL(p[0]) + '</td><td class="r"><span class="pt-blur">' + DUMMY + '</span></td><td class="r"><span class="pt-blur">▲ 0.0%</span></td></tr>');
+        return;
+      }
+      rows.push('<tr><td>' + V.lL(p[0]) + '</td><td class="r">' + money(p[1], t) + '</td><td class="r">' + chg(vGrowth(V, freeA, freeA.indexOf(p))) + '</td></tr>');
+    });
     h += '<div class="pt-card" style="margin-top:18px"><div class="pt-thead"><h3 style="margin:0">' + (V.weekly ? 'Weekly' : 'Monthly') + ' price history · ' + esc(s.name) + '</h3><span>' + (S.copied ? '<span class="pt-copied">Copied</span>' : '') +
       '<button type="button" class="pt-btn ghost sm" data-act="copy">Copy as CSV</button></span></div>' +
       '<table class="pt-table"><thead><tr><th>' + (V.weekly ? 'Week' : 'Month') + '</th><th class="r">Price (USD/' + esc(t.unit) + ')</th><th class="r">Change ' + V.per + '</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
@@ -635,7 +644,11 @@
     var t = BY[S.sel], s = series(t), V = view(s);
     var a = V.pts.filter(function (p) { return p[0] <= V.cur; }), f = P.unlocked ? V.pts.filter(function (p) { return p[0] > V.cur; }) : [];
     var lines = [(V.weekly ? 'Week starting' : 'Month') + ',' + t.name + ' ' + s.name + ' (USD/' + t.unit + '),Change ' + V.per + ' %'];
-    a.forEach(function (p, k) { var g = vGrowth(V, a, k); lines.push(p[0] + ',' + p[1] + ',' + (g === null ? '' : g.toFixed(2))); });
+    var isLocked = !P.unlocked && V.locked.length > 0, firstFree = isLocked ? Math.max(0, a.length - FREE_ROWS) : 0;
+    a.forEach(function (p, k) {
+      if (k < firstFree) return;
+      var g = vGrowth(V, a, k); lines.push(p[0] + ',' + p[1] + ',' + (g === null ? '' : g.toFixed(2)));
+    });
     f.forEach(function (p) { lines.push(p[0] + ' (forecast),' + p[1] + ','); });
     var txt = lines.join('\n');
     function done() { S.copied = true; renderMain(); }
