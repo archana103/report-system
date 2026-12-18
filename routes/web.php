@@ -18,6 +18,7 @@ include 'User/faq.php';//faq page URL
 include 'User/industry.php';//industry page url for /industry
 include 'User/checkout.php';//checkout and purchase page urls
 include 'User/pricetracker.php';//price tracker hub /price-tracker
+include 'User/tradedata.php';//trade data portal /trade-data
 include 'Paypal/index.php';
 
 

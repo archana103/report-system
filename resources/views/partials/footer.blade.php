@@ -21,6 +21,7 @@
       <a href="/about-us">About Us</a>
       <a href="/reports">Reports</a>
       <a href="/price-tracker">Price Tracker</a>
+      <a href="/trade-data">Trade Data</a>
       <a href="/blogs">Blogs</a>
     </nav>
     <nav class="sf-col sf-links" aria-label="More links">

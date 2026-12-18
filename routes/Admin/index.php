@@ -20,3 +20,4 @@ require __DIR__ . '/pricing.php';
 require __DIR__ . '/purchases.php';
 require __DIR__ . '/seo.php';
 require __DIR__ . '/price-trackers.php';
+require __DIR__ . '/trade-data.php';

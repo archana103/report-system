@@ -30,6 +30,7 @@
       </div>
     </div>
     <a href="{{ url('/price-tracker') }}" class="nav-new {{ request()->is('price-tracker*') ? 'active' : '' }}">Price Tracker<span class="new-badge" aria-label="New feature">NEW</span></a>
+    <a href="{{ url('/trade-data') }}" class="nav-new {{ request()->is('trade-data*') ? 'active' : '' }}">Trade Data<span class="new-badge" aria-label="New feature">NEW</span></a>
     <a href="/qualitative-services" class="{{ request()->routeIs('qualitative.services') ? 'active' : '' }}">Qualitative Services</a>
     <div class="dropdown-menu-container">
       <a href="javascript:void(0)" class="dropdown-trigger {{ request()->routeIs('press-releases.*') || request()->routeIs('blogs.*') || request()->is('case-studies*') ? 'active' : '' }}">
@@ -121,5 +122,10 @@
 }
 @media (min-width: 801px) and (max-width: 1440px) {
   .main-nav { font-size: 14px; }
+}
+/* 8 items with Trade Data: on smaller laptops drop the NEW badges so the menu stays on one line */
+@media (min-width: 801px) and (max-width: 1280px) {
+  .main-nav .new-badge { display: none; }
+  .main-nav { gap: clamp(10px, 1.2vw, 24px); }
 }
 </style>
