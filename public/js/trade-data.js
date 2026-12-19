@@ -59,7 +59,7 @@
     var html = LINES.filter(function (l) { return !q || l.code.indexOf(q) >= 0 || l.product.toLowerCase().indexOf(q) >= 0; }).map(function (l) {
       var a = ser(l.code, S.flow), v = a[lastIdx], c = mom(a);
       return '<button type="button" class="td-item' + (l.code === S.hs ? ' sel' : '') + '" data-hs="' + esc(l.code) + '">' +
-        '<span><span class="nm">' + esc(l.product) + '</span><br><span class="ct">HS ' + esc(l.code) + ' · ' + (l.open ? '<span class="op">Full sample</span>' : '<span class="lk">' + LOCK + 'Partly locked</span>') + '</span></span>' +
+        '<span><span class="nm">' + esc(l.product) + '</span><br><span class="ct">HS ' + esc(l.code) + ' · ' + ('<span class="lk">' + LOCK + 'Partly locked</span>') + '</span></span>' +
         '<span><span class="pr td-num">' + (v != null ? usd(v) : '') + '</span><br><span class="ch">' + (c == null ? '' : '<span class="' + (c >= 0 ? 'td-up' : 'td-down') + '">' + (c >= 0 ? '▲' : '▼') + ' ' + Math.abs(c).toFixed(1) + '%</span>') + '</span></span></button>';
     }).join('');
     $('tdList').innerHTML = html || '<p class="td-tag" style="padding:10px">No HS line matches your search.</p>';
