@@ -36,9 +36,13 @@ class PriceTrackerController extends FrontendController
     protected function render(Request $request, ?string $slug)
     {
         $unlocked = $this->trackers->hasAccess($request);
-        $trackers = $this->trackers->forVisitor($unlocked);
+        $list = $this->trackers->listPage(null, null, 1, $unlocked);
 
-        $selected = $slug !== null ? collect($trackers)->firstWhere('slug', $slug) : ($trackers[0] ?? null);
+        // Only the commodity on screen is loaded in full; the list holds 20 short entries
+        $firstSlug = $list['items'][0]['slug'] ?? null;
+        $selected = $slug !== null
+            ? $this->trackers->oneForVisitor($slug, $unlocked)
+            : ($firstSlug ? $this->trackers->oneForVisitor($firstSlug, $unlocked) : null);
         if ($slug !== null && !$selected) {
             abort(404);
         }
@@ -57,13 +61,49 @@ class PriceTrackerController extends FrontendController
             $seo['raw_head'] = trim(($seo['raw_head'] ?? '') . "\n    " . $this->trackers->datasetSchema($selected, url('/price-tracker/' . $selected['slug'])));
         }
 
+        // Script data: the selected commodity in full, the first list page in short form
+        $trackers = $selected ? [$selected] : [];
+        foreach ($list['items'] as $item) {
+            if (!$selected || $item['slug'] !== $selected['slug']) {
+                $trackers[] = $item;
+            }
+        }
+        $payload = $this->trackers->payload($trackers, $selected['slug'] ?? null, $unlocked, $request, 'hub');
+        $payload['list'] = $list;
+        $payload['categories'] = $this->trackers->categories();
+        $payload['endpoints']['list'] = route('price-tracker.list');
+        $payload['endpoints']['data'] = route('price-tracker.data', '__SLUG__');
+
         return view('pages.price-tracker.index', [
             'seo' => $seo,
-            'trackers' => $trackers,
+            'list' => $list,
+            'hero' => $this->trackers->heroStats($unlocked),
             'selected' => $selected,
             'unlocked' => $unlocked,
-            'payload' => $this->trackers->payload($trackers, $selected['slug'] ?? null, $unlocked, $request, 'hub'),
+            'payload' => $payload,
         ]);
+    }
+
+    /** One page of the commodity list (JSON): search, category and "Show more". */
+    public function listJson(Request $request)
+    {
+        $data = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'category' => 'nullable|string|max:150',
+            'page' => 'nullable|integer|min:1|max:10000',
+        ]);
+        $unlocked = $this->trackers->hasAccess($request);
+
+        return response()->json($this->trackers->listPage($data['q'] ?? null, $data['category'] ?? null, (int) ($data['page'] ?? 1), $unlocked));
+    }
+
+    /** One commodity in full (JSON), as this visitor may see it. */
+    public function dataJson(Request $request, string $slug)
+    {
+        $t = $this->trackers->oneForVisitor($slug, $this->trackers->hasAccess($request));
+        abort_unless($t, 404);
+
+        return response()->json($t);
     }
 
     /**

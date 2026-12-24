@@ -22,14 +22,23 @@ class TradeDataPublicService
     /** Active datasets for the hub page. */
     public function list(): array
     {
-        return Cache::remember($this->key('list'), 600, fn () => TradeDataset::active()
-            ->orderBy('sort_order')->orderByDesc('created_at')
-            ->get()
-            ->filter(fn ($d) => !empty($d->stats['months']))
-            ->map(fn ($d) => [
+        return Cache::remember($this->key('list'), 600, function () {
+            $datasets = TradeDataset::active()
+                ->orderBy('sort_order')->orderByDesc('created_at')
+                ->get()
+                ->filter(fn ($d) => !empty($d->stats['months']));
+            // HS codes and product names of every page, so the hub search can find them (one query)
+            $lines = \App\Models\TradeMonthlyValue::whereIn('trade_dataset_id', $datasets->pluck('id'))
+                ->select('trade_dataset_id', 'hs_code', 'product')->distinct()->get()
+                ->groupBy('trade_dataset_id');
+
+            return $datasets->map(fn ($d) => [
                 'title' => $d->title, 'slug' => $d->slug, 'summary' => $d->summary,
                 'reporter' => $d->reporter_country, 'stats' => $d->stats,
-            ])->values()->all());
+                'hs' => ($lines[$d->id] ?? collect())->pluck('hs_code')->map(fn ($c) => (string) $c)->unique()->values()->all(),
+                'products' => ($lines[$d->id] ?? collect())->pluck('product')->unique()->values()->all(),
+            ])->values()->all();
+        });
     }
 
     public function find(string $slug): ?TradeDataset
@@ -56,7 +65,8 @@ class TradeDataPublicService
         $n = count($months);
         $openCount = max(1, (int) round($n * ($d->open_percent ?: 20) / 100));
         $openFrom = $n - $openCount; // index of the first open month
-        $openHs = array_map('strval', $d->open_hs_codes ?? []);
+        // No free sample lines: every HS line gets the same free share (latest months, every Nth row)
+        $openHs = [];
         $step = static::step($d);
         $mIndex = array_flip($months);
 
@@ -225,7 +235,7 @@ class TradeDataPublicService
     /** One page of shipment records for an HS line and flow, masked. */
     public function shipments(TradeDataset $d, string $hs, string $flow, int $page): array
     {
-        $open = in_array($hs, array_map('strval', $d->open_hs_codes ?? []), true);
+        $open = false; // no line is fully open
         $step = static::step($d);
         $q = $d->shipments()->where('hs_code', $hs)->where('flow', $flow);
         $total = (clone $q)->count();
@@ -237,7 +247,8 @@ class TradeDataPublicService
         return [
             'total' => $total, 'page' => $page, 'pages' => $pages, 'open_line' => $open,
             'rows' => $rows->values()->map(function (TradeShipment $s, $k) use ($open, $step, $page) {
-                $show = $open || ((($page - 1) * self::SHIPMENTS_PER_PAGE + $k) % $step === 0);
+                // The Nth, 2Nth ... record is open (e.g. 5th, 10th at 20%), so a line with fewer than N records shows none in full
+                $show = $open || ((($page - 1) * self::SHIPMENTS_PER_PAGE + $k + 1) % $step === 0);
                 return [
                     'open' => $show,
                     'date' => $s->shipment_date->format('Y-m-d'),
@@ -280,6 +291,6 @@ class TradeDataPublicService
     /** Cache key that changes whenever admin saves anything (same version key as the price tracker). */
     protected function key(string $k): string
     {
-        return 'trade-data:' . Cache::get('userview_cache_version', 1) . ':' . $k;
+        return 'trade-data-v2:' . Cache::get('userview_cache_version', 1) . ':' . $k; // v2: masking rules changed, old cache not reused
     }
 }

@@ -8,6 +8,7 @@ use App\Models\TradeDataset;
 use App\Services\SeoService;
 use App\Services\TradeDataPublicService;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
@@ -21,14 +22,67 @@ class TradeDataController extends FrontendController
     /** /trade-data : all active trade data pages */
     public function index(Request $request)
     {
-        $datasets = $this->trade->list();
+        $everything = collect($this->trade->list());
+        $q = trim((string) $request->input('q', ''));
+        $all = $q === '' ? $everything : $everything->filter(fn ($d) => static::matches($d, $q))->values();
+
+        $perPage = 12;
+        $lastPage = max(1, (int) ceil($all->count() / $perPage));
+        $page = max(1, (int) $request->input('page', 1));
+        if ($page > $lastPage) {
+            // A page past the end (old link, typed number): go to the last page that exists
+            return redirect()->to(url('/trade-data') . '?' . http_build_query(array_filter(['q' => $q ?: null, 'page' => $lastPage > 1 ? $lastPage : null])));
+        }
+
+        $datasets = new LengthAwarePaginator(
+            $all->forPage($page, $perPage)->values(),
+            $all->count(),
+            $perPage,
+            $page,
+            ['path' => url('/trade-data'), 'query' => $q !== '' ? ['q' => $q] : []]
+        );
+
+        // Hero figures cover every trade data page, whatever page or search is shown
+        $hero = [
+            'pages' => $everything->count(),
+            'hs_lines' => $everything->sum(fn ($d) => $d['stats']['hs_lines'] ?? 0),
+            'latest' => $everything->pluck('stats.month_to')->filter()->max(),
+        ];
 
         $seo = $this->seoService->getBaseSeo($request);
-        $seo['title'] = 'Import Export Trade Data by HS Code | Epignosis Insights';
+        $seo['title'] = 'Import Export Trade Data by HS Code | Epignosis Insights' . ($page > 1 && $q === '' ? ' - Page ' . $page : '');
         $seo['description'] = 'Monthly import and export values, volumes, partner countries, ports and shipment records by HS code, from Epignosis Insights.';
-        $seo['canonical'] = url('/trade-data');
+        // Each list page is its own address for search engines; search results point to the main list
+        $seo['canonical'] = $q === '' && $page > 1 ? url('/trade-data') . '?page=' . $page : url('/trade-data');
 
-        return view('pages.trade-data.index', compact('seo', 'datasets'));
+        return view('pages.trade-data.index', compact('seo', 'datasets', 'q', 'hero'));
+    }
+
+    /**
+     * Search: an HS code (2-10 digits, spaces or dots allowed) matches codes starting with it,
+     * e.g. 8471 finds 847150. Words must all appear in the title, country, description or product names.
+     */
+    protected static function matches(array $d, string $q): bool
+    {
+        $digits = preg_replace('/[\s.]/', '', $q);
+        if (preg_match('/^\d{2,10}$/', $digits)) {
+            foreach ($d['hs'] ?? [] as $code) {
+                if (str_starts_with((string) $code, $digits)) {
+                    return true;
+                }
+            }
+        }
+        $hay = mb_strtolower(implode(' ', array_merge(
+            [$d['title'] ?? '', $d['reporter'] ?? '', $d['summary'] ?? ''],
+            $d['products'] ?? [],
+            $d['hs'] ?? []
+        )));
+        foreach (preg_split('/\s+/', mb_strtolower($q)) as $word) {
+            if ($word !== '' && !str_contains($hay, $word)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** /trade-data/{slug} : one trade data page */

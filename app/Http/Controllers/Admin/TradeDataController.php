@@ -299,7 +299,7 @@ class TradeDataController extends Controller
             'summary'          => trim((string) $request->input('summary')) ?: null,
             'reporter_country' => trim($request->input('reporter_country')),
             'open_percent'     => (int) $request->input('open_percent'),
-            'open_hs_codes'    => array_values(array_unique(array_filter((array) $request->input('open_hs_codes', [])))),
+            'open_hs_codes'    => [], // no free sample lines
             'seo_title'        => trim((string) $request->input('seo_title')) ?: null,
             'seo_description'  => trim((string) $request->input('seo_description')) ?: null,
             'sort_order'       => (int) $request->input('sort_order', 0),

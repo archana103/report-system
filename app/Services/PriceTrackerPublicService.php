@@ -45,60 +45,182 @@ class PriceTrackerPublicService
         $version = Cache::get('userview_cache_version', 1);
 
         return Cache::remember('price_tracker_public_v' . $version, 60 * 60 * 24, function () {
-            $regionOrder = array_keys(PriceTracker::$regions);
+            return $this->withRelations(PriceTracker::active())->orderBy('name')->get()
+                ->map(fn (PriceTracker $t) => $this->buildTracker($t))
+                ->filter()->values()->all();
+        });
+    }
 
-            $trackers = PriceTracker::active()
-                ->with([
-                    'report:id,name',
-                    'report.reportDetail:id,report_list_id,slug_url,status',
-                    'regionSeries' => fn ($q) => $q->where('is_active', true),
-                    'regionSeries.monthlyPrices',
-                    'regionSeries.weeklyPrices',
-                ])
-                ->orderBy('name')
-                ->get();
+    /** Relations needed to build a tracker for the website. */
+    protected function withRelations($query)
+    {
+        return $query->with([
+            'report:id,name',
+            'report.reportDetail:id,report_list_id,slug_url,status',
+            'regionSeries' => fn ($q) => $q->where('is_active', true),
+            'regionSeries.monthlyPrices',
+            'regionSeries.weeklyPrices',
+        ]);
+    }
 
-            return $trackers->map(function (PriceTracker $t) use ($regionOrder) {
-                $series = $t->regionSeries
-                    ->sortBy(fn ($s) => array_search($s->region, $regionOrder, true))
-                    ->map(fn ($s) => [
-                        'key' => $s->region,
-                        'name' => $s->region_label,
-                        // The country whose prices are in the uploaded file (other countries open the sample form)
-                        'country' => $s->country ?: null,
-                        'points' => $s->monthlyPrices->map(fn ($p) => [
-                            $p->month->format('Y-m'),
-                            round((float) $p->price_usd, 6),
-                            $p->growth_rate_percentage === null ? null : round((float) $p->growth_rate_percentage, 2),
-                        ])->values()->all(),
-                        'weekly' => $s->weeklyPrices->map(fn ($p) => [
-                            $p->week_start->format('Y-m-d'),
-                            round((float) $p->price_usd, 6),
-                            $p->growth_rate_percentage === null ? null : round((float) $p->growth_rate_percentage, 2),
-                        ])->values()->all(),
-                    ])
-                    ->filter(fn ($s) => count($s['points']) > 0)
-                    ->values()
-                    ->all();
+    /** Active trackers that have at least one active region with monthly prices. */
+    protected function withData($query)
+    {
+        return $query->whereHas('regionSeries', fn ($s) => $s->where('is_active', true)->whereHas('monthlyPrices'));
+    }
 
-                $detail = optional($t->report)->reportDetail;
+    /** One tracker in website form (ungated), or null when it has no price data. */
+    protected function buildTracker(PriceTracker $t): ?array
+    {
+        $regionOrder = array_keys(PriceTracker::$regions);
 
-                return [
-                    'id' => $t->id,
-                    // "Price Tracker" is added by the page itself, so drop it from the name if the admin typed it
-                    'name' => trim(preg_replace('/\s*price\s+tracker\s*$/i', '', $t->name)) ?: $t->name,
-                    'slug' => $t->slug,
-                    'category' => $t->category,
-                    'unit' => $t->unit,
-                    'currency' => $t->currency ?: 'USD',
-                    'dp' => (int) ($t->decimal_places ?? 2),
-                    'drivers' => $t->drivers ?? [],
-                    'report_id' => $t->report_id,
-                    'report_name' => optional($t->report)->name,
-                    'report_url' => $detail && $detail->slug_url ? url('/reports/' . $detail->slug_url) : null,
-                    'series' => $series,
-                ];
-            })->filter(fn ($t) => count($t['series']) > 0)->values()->all();
+        $series = $t->regionSeries
+            ->sortBy(fn ($s) => array_search($s->region, $regionOrder, true))
+            ->map(fn ($s) => [
+                'key' => $s->region,
+                'name' => $s->region_label,
+                // The country whose prices are in the uploaded file (other countries open the sample form)
+                'country' => $s->country ?: null,
+                'points' => $s->monthlyPrices->map(fn ($p) => [
+                    $p->month->format('Y-m'),
+                    round((float) $p->price_usd, 6),
+                    $p->growth_rate_percentage === null ? null : round((float) $p->growth_rate_percentage, 2),
+                ])->values()->all(),
+                'weekly' => $s->weeklyPrices->map(fn ($p) => [
+                    $p->week_start->format('Y-m-d'),
+                    round((float) $p->price_usd, 6),
+                    $p->growth_rate_percentage === null ? null : round((float) $p->growth_rate_percentage, 2),
+                ])->values()->all(),
+            ])
+            ->filter(fn ($s) => count($s['points']) > 0)
+            ->values()
+            ->all();
+
+        if (!$series) {
+            return null;
+        }
+        $detail = optional($t->report)->reportDetail;
+
+        return [
+            'id' => $t->id,
+            // "Price Tracker" is added by the page itself, so drop it from the name if the admin typed it
+            'name' => trim(preg_replace('/\s*price\s+tracker\s*$/i', '', $t->name)) ?: $t->name,
+            'slug' => $t->slug,
+            'category' => $t->category,
+            'unit' => $t->unit,
+            'currency' => $t->currency ?: 'USD',
+            'dp' => (int) ($t->decimal_places ?? 2),
+            'drivers' => $t->drivers ?? [],
+            'report_id' => $t->report_id,
+            'report_name' => optional($t->report)->name,
+            'report_url' => $detail && $detail->slug_url ? url('/reports/' . $detail->slug_url) : null,
+            'series' => $series,
+        ];
+    }
+
+    // ------------------------------------------------------------------
+    // Loading in small pieces: the page gets one commodity in full plus a
+    // short list; everything else is fetched only when the visitor asks.
+    // ------------------------------------------------------------------
+
+    public const LIST_PER_PAGE = 20;
+
+    /** One tracker by its address, ungated (cached per tracker until the next admin change). */
+    public function one(string $slug): ?array
+    {
+        $version = Cache::get('userview_cache_version', 1);
+
+        return Cache::remember('price_tracker_one_v' . $version . ':' . $slug, 60 * 60 * 24, function () use ($slug) {
+            $t = $this->withRelations(PriceTracker::active())->where('slug', $slug)->first();
+            return $t ? $this->buildTracker($t) : null;
+        }) ?: null;
+    }
+
+    /** One tracker as this visitor may see it. */
+    public function oneForVisitor(string $slug, bool $unlocked): ?array
+    {
+        $t = $this->one($slug);
+        return $t ? $this->gate($t, $unlocked) : null;
+    }
+
+    /**
+     * One page of the commodity list, filtered on the server.
+     * Each item carries only what the list and ticker show: name, unit and
+     * the last 13 free monthly prices of its first region (for the small chart).
+     */
+    public function listPage(?string $q, ?string $category, int $page, bool $unlocked): array
+    {
+        $query = $this->withData(PriceTracker::active());
+        if ($category = trim((string) $category)) {
+            $query->where('category', $category);
+        }
+        if ($q = trim((string) $q)) {
+            foreach (preg_split('/\s+/', $q) as $word) {
+                $query->where(fn ($w) => $w->where('name', 'like', '%' . $word . '%')->orWhere('category', 'like', '%' . $word . '%'));
+            }
+        }
+        $total = (clone $query)->count();
+        $pages = max(1, (int) ceil($total / self::LIST_PER_PAGE));
+        $page = min(max(1, $page), $pages);
+        $slugs = $query->orderBy('name')->skip(($page - 1) * self::LIST_PER_PAGE)->take(self::LIST_PER_PAGE)->pluck('slug');
+
+        $items = [];
+        foreach ($slugs as $slug) {
+            if ($t = $this->oneForVisitor($slug, $unlocked)) {
+                $items[] = $this->light($t);
+            }
+        }
+        return ['items' => $items, 'total' => $total, 'page' => $page, 'pages' => $pages, 'per_page' => self::LIST_PER_PAGE];
+    }
+
+    /** A gated tracker cut down to what the list and ticker need. */
+    public function light(array $t): array
+    {
+        $s = $t['series'][0];
+        return [
+            'id' => $t['id'], 'name' => $t['name'], 'slug' => $t['slug'], 'category' => $t['category'],
+            'unit' => $t['unit'], 'currency' => $t['currency'], 'dp' => $t['dp'],
+            'latest_month' => $t['latest_month'] ?? null,
+            'light' => true, // the page fetches the full data before showing this commodity
+            'series' => [[
+                'key' => $s['key'], 'name' => $s['name'], 'country' => $s['country'],
+                'points' => array_slice($s['points'], -13),
+                'locked_months' => [], 'weekly' => null,
+            ]],
+        ];
+    }
+
+    /** Categories with how many commodities each has (for the filter buttons). */
+    public function categories(): array
+    {
+        $version = Cache::get('userview_cache_version', 1);
+
+        return Cache::remember('price_tracker_cats_v' . $version, 60 * 60 * 24, fn () => $this->withData(PriceTracker::active())
+            ->whereNotNull('category')->where('category', '!=', '')
+            ->selectRaw('category, count(*) as n')->groupBy('category')->orderBy('category')
+            ->pluck('n', 'category')->all());
+    }
+
+    /** Figures for the page header, worked out in the database instead of from every tracker. */
+    public function heroStats(bool $unlocked): array
+    {
+        $version = Cache::get('userview_cache_version', 1);
+
+        return Cache::remember('price_tracker_hero_v' . $version . ($unlocked ? ':u' : ':l') . ':' . now()->format('Y-m'), 60 * 60 * 6, function () use ($unlocked) {
+            $trackerIds = $this->withData(PriceTracker::active())->pluck('id');
+            $seriesIds = \App\Models\PriceTrackerRegionSeries::whereIn('price_tracker_id', $trackerIds)
+                ->where('is_active', true)->whereHas('monthlyPrices')->pluck('id');
+            $latest = \App\Models\PriceTrackerMonthlyPrice::whereIn('price_tracker_region_series_id', $seriesIds)
+                ->whereDate('month', '<=', now()->startOfMonth()->toDateString())->max('month');
+            $latest = $latest ? \Carbon\Carbon::parse($latest) : null;
+            if ($latest && !$unlocked) {
+                $latest = $latest->copy()->subMonth(); // the latest actual month is locked on the website
+            }
+            return [
+                'commodities' => $trackerIds->count(),
+                'series' => $seriesIds->count(),
+                'latest' => $latest ? $latest->format('Y-m') : null,
+            ];
         });
     }
 
@@ -115,34 +237,40 @@ class PriceTrackerPublicService
     {
         $current = now()->format('Y-m');
 
-        return array_map(function (array $t) use ($unlocked, $current) {
-            $latestFree = null;
-            $t['series'] = array_map(function (array $s) use ($unlocked, $current, &$latestFree) {
-                $actual = array_values(array_filter($s['points'], fn ($p) => $p[0] <= $current));
-                $future = array_values(array_filter($s['points'], fn ($p) => $p[0] > $current));
+        return array_map(fn (array $t) => $this->gate($t, $unlocked), $this->all());
+    }
 
-                $latest = count($actual) > 2 ? end($actual) : null;          // latest actual month, locked
-                $free = $latest ? array_slice($actual, 0, -1) : $actual;
-                $locked = array_merge($latest ? [$latest] : [], $future);
+    /** One tracker as a visitor may see it (see forVisitor for the rule). */
+    public function gate(array $t, bool $unlocked): array
+    {
+        $current = now()->format('Y-m');
 
-                $s['latest_actual'] = $latest ? $latest[0] : null;
-                $s['locked_months'] = array_map(fn ($p) => $p[0], $locked);
-                $s['outlook'] = $unlocked ? $this->outlook($s['name'], $actual, $future) : null;
-                $s['points'] = $unlocked ? array_merge($actual, $future) : $free;
+        $latestFree = null;
+        $t['series'] = array_map(function (array $s) use ($unlocked, $current, &$latestFree) {
+            $actual = array_values(array_filter($s['points'], fn ($p) => $p[0] <= $current));
+            $future = array_values(array_filter($s['points'], fn ($p) => $p[0] > $current));
 
-                // Weekly prices: same rule, by week (latest week up to the current week + later weeks locked)
-                $s['weekly'] = $this->gateWeekly($s['weekly'] ?? [], $unlocked);
+            $latest = count($actual) > 2 ? end($actual) : null;          // latest actual month, locked
+            $free = $latest ? array_slice($actual, 0, -1) : $actual;
+            $locked = array_merge($latest ? [$latest] : [], $future);
 
-                if ($free) {
-                    $latestFree = max($latestFree ?? '', end($free)[0]);
-                }
-                return $s;
-            }, $t['series']);
+            $s['latest_actual'] = $latest ? $latest[0] : null;
+            $s['locked_months'] = array_map(fn ($p) => $p[0], $locked);
+            $s['outlook'] = $unlocked ? $this->outlook($s['name'], $actual, $future) : null;
+            $s['points'] = $unlocked ? array_merge($actual, $future) : $free;
 
-            $t['latest_month'] = $latestFree;
-            $t['has_locked'] = (bool) array_filter($t['series'], fn ($s) => count($s['locked_months']) > 0);
-            return $t;
-        }, $this->all());
+            // Weekly prices: same rule, by week (latest week up to the current week + later weeks locked)
+            $s['weekly'] = $this->gateWeekly($s['weekly'] ?? [], $unlocked);
+
+            if ($free) {
+                $latestFree = max($latestFree ?? '', end($free)[0]);
+            }
+            return $s;
+        }, $t['series']);
+
+        $t['latest_month'] = $latestFree;
+        $t['has_locked'] = (bool) array_filter($t['series'], fn ($s) => count($s['locked_months']) > 0);
+        return $t;
     }
 
     public function currentWeek(): string
@@ -208,12 +336,9 @@ class PriceTrackerPublicService
 
     public function forReport(int $reportListId, bool $unlocked): ?array
     {
-        foreach ($this->forVisitor($unlocked) as $t) {
-            if ((int) $t['report_id'] === $reportListId) {
-                return $t;
-            }
-        }
-        return null;
+        // Only the tracker linked to this report is loaded, not every tracker
+        $slug = $this->withData(PriceTracker::active())->where('report_id', $reportListId)->value('slug');
+        return $slug ? $this->oneForVisitor($slug, $unlocked) : null;
     }
 
     /** JSON for the page script. */

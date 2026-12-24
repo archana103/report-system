@@ -20,11 +20,11 @@
                     <h1>Commodity <span>Price Tracker</span></h1>
                     <p>Monthly price benchmarks by region, with price history, the factors driving prices and forecasts from Epignosis Insights analysts.</p>
                 </div>
-                @if(count($trackers))
-                    @php($latest = collect($trackers)->pluck('latest_month')->filter()->max())
+                @if($hero['commodities'])
+                    @php($latest = $hero['latest'])
                     <div class="pt-stats">
-                        <div><b>{{ count($trackers) }}</b><span>commodities</span></div>
-                        <div><b>{{ collect($trackers)->sum(fn ($t) => count($t['series'])) }}</b><span>regional series</span></div>
+                        <div><b>{{ number_format($hero['commodities']) }}</b><span>commodities</span></div>
+                        <div><b>{{ number_format($hero['series']) }}</b><span>regional series</span></div>
                         @if($latest)<div><b>{{ \Carbon\Carbon::createFromFormat('Y-m-d', $latest . '-01')->format('M Y') }}</b><span>{{ $unlocked ? 'latest data' : 'latest free data' }}</span></div>@endif
                     </div>
                 @endif
@@ -32,7 +32,7 @@
         </div>
     </section>
 
-    @if(count($trackers))
+    @if($selected)
         <div class="pt-ticker" aria-label="Latest prices"><div class="pt-ticker-in" id="ptTicker"></div></div>
 
         <div class="pt-container pt-layout">
@@ -40,7 +40,8 @@
                 <input class="pt-search" id="ptSearch" type="search" placeholder="Search commodities…" aria-label="Search commodities">
                 <div class="pt-cats" id="ptCats"></div>
                 <div class="pt-list" id="ptList">
-                    @foreach($trackers as $t)
+                    {{-- First 20 commodities; the script loads more on request --}}
+                    @foreach($list['items'] as $t)
                         <a href="{{ url('/price-tracker/' . $t['slug']) }}" class="pt-item {{ $selected && $selected['slug'] === $t['slug'] ? 'sel' : '' }}">
                             <span><span class="pt-nm">{{ $t['name'] }}</span><br><span class="pt-ct">{{ $t['series'][0]['name'] }} · USD/{{ $t['unit'] }}</span></span>
                         </a>
@@ -61,7 +62,7 @@
     <div id="ptToast"></div>
 </div>
 
-@if(count($trackers))
+@if($selected)
     <script id="ptData" type="application/json">{!! json_encode($payload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     <script src="{{ asset('js/price-tracker.js') }}?v={{ filemtime(public_path('js/price-tracker.js')) }}" defer></script>
 @endif

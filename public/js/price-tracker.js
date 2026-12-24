@@ -6,9 +6,15 @@
   if (!dataEl || !app) return;
 
   var P = JSON.parse(dataEl.textContent);
+  // Commodities loaded so far: the one on screen in full, list entries in short form ("light").
+  // Full data for any other commodity is fetched only when the visitor opens or compares it.
   var T = P.trackers || [];
   if (!T.length) return;
   var BY = {}; T.forEach(function (t) { BY[t.slug] = t; });
+  var PAGED = !!(P.endpoints && P.endpoints.list);          // hub page: the list comes from the server in pages
+  var LIST = PAGED && P.list ? P.list.items.slice() : T.slice();
+  var LTOTAL = PAGED && P.list ? P.list.total : T.length, LPAGE = PAGED && P.list ? P.list.page : 1;
+  var listReq = 0, searchTimer = null;
   var CUR = P.current_month;
   var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var CCOL = ['#0783df', '#111827', '#f59e0b', '#16a34a'];
@@ -17,7 +23,8 @@
   var S = {
     sel: P.selected && BY[P.selected] ? P.selected : T[0].slug,
     reg: 0, range: 12, rangeW: 26, freq: 'monthly', view: 'single', cat: '', q: '', rows: 12,
-    cmp: T.slice(0, 3).map(function (t) { return t.slug; }),
+    cmp: LIST.slice(0, 3).map(function (t) { return t.slug; }),
+    loading: null, listBusy: false, listErr: false,
     modal: null, copied: false, busy: false, msg: ''
   };
 
@@ -63,6 +70,40 @@
   }
 
   function series(t) { return t.series[Math.min(S.reg, t.series.length - 1)]; }
+
+  // ---------- loading on demand ----------
+  function getJson(url) {
+    return fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  // Full data of one commodity (cached in BY once fetched)
+  function full(slug) {
+    var t = BY[slug];
+    if (t && !t.light) return Promise.resolve(t);
+    if (!P.endpoints || !P.endpoints.data) return t ? Promise.resolve(t) : Promise.reject(new Error('missing'));
+    return getJson(P.endpoints.data.replace('__SLUG__', encodeURIComponent(slug))).then(function (d) { BY[slug] = d; return d; });
+  }
+  function fullAll(slugs) { return Promise.all(slugs.map(full)); }
+  // A list page from the server: search, category and "Show more"
+  function loadList(more) {
+    if (!PAGED) return renderList();
+    var my = ++listReq;
+    S.listBusy = true; S.listErr = false; renderList();
+    var qs = 'q=' + encodeURIComponent(S.q) + '&category=' + encodeURIComponent(S.cat) + '&page=' + (more ? LPAGE + 1 : 1);
+    getJson(P.endpoints.list + '?' + qs).then(function (d) {
+      if (my !== listReq) return;                      // an older request finished after a newer one
+      d.items.forEach(function (x) { if (!BY[x.slug]) BY[x.slug] = x; });
+      LIST = more ? LIST.concat(d.items) : d.items; LTOTAL = d.total; LPAGE = d.page;
+      S.listBusy = false; renderList(); renderTicker();
+    }).catch(function () { if (my !== listReq) return; S.listBusy = false; S.listErr = true; renderList(); });
+  }
+  // Commodities offered in Compare and the alert form: the loaded list plus any already chosen
+  function pool(extra) {
+    var out = LIST.slice(), seen = {};
+    out.forEach(function (t) { seen[t.slug] = 1; });
+    (extra || []).forEach(function (sl) { if (sl && BY[sl] && !seen[sl]) { out.push(BY[sl]); seen[sl] = 1; } });
+    return out;
+  }
   function actual(s) { return s.points.filter(function (p) { return p[0] <= CUR; }); }
   function forecast(s) { return s.points.filter(function (p) { return p[0] > CUR; }); }
   function growth(pts, k) {
@@ -147,7 +188,7 @@
   // ---------- hub: ticker, categories, list ----------
   function renderTicker() {
     var el = $('ptTicker'); if (!el) return;
-    var items = T.map(function (t) {
+    var items = LIST.map(function (t) {
       var a = actual(t.series[0]), k = a.length - 1; if (k < 0) return '';
       return '<span class="pt-it">' + esc(short(t.name, 40)) + ' · ' + esc(t.series[0].name) + '<b>' + money(a[k][1], t) + '</b>' + chg(growth(a, k)) + '</span>';
     }).join('');
@@ -161,20 +202,29 @@
   }
   function renderCats() {
     var el = $('ptCats'); if (!el) return;
-    var cats = []; T.forEach(function (t) { if (t.category && cats.indexOf(t.category) < 0) cats.push(t.category); });
+    var cats = [];
+    if (P.categories) cats = Object.keys(P.categories);
+    else T.forEach(function (t) { if (t.category && cats.indexOf(t.category) < 0) cats.push(t.category); });
     if (cats.length < 2) { el.style.display = 'none'; return; }
     el.innerHTML = [''].concat(cats).map(function (c) { return '<button type="button" class="pt-cat ' + (S.cat === c ? 'sel' : '') + '" data-act="cat" data-v="' + esc(c) + '">' + (c ? esc(c) : 'All') + '</button>'; }).join('');
   }
   function renderList() {
     var el = $('ptList'); if (!el) return;
     var q = S.q.toLowerCase();
-    var xs = T.filter(function (t) { return (!S.cat || t.category === S.cat) && (!q || t.name.toLowerCase().indexOf(q) >= 0 || (t.category || '').toLowerCase().indexOf(q) >= 0); });
-    el.innerHTML = xs.length ? xs.map(function (t) {
+    // Hub: the server already filtered LIST. Embed and older pages: filter here.
+    var xs = PAGED ? LIST : T.filter(function (t) { return (!S.cat || t.category === S.cat) && (!q || t.name.toLowerCase().indexOf(q) >= 0 || (t.category || '').toLowerCase().indexOf(q) >= 0); });
+    if (PAGED && S.listBusy && !xs.length) { el.innerHTML = '<div class="pt-empty">Loading…</div>'; return; }
+    if (PAGED && S.listErr && !xs.length) { el.innerHTML = '<div class="pt-empty">The list could not be loaded. <button type="button" class="pt-more" data-act="listretry">Try again</button></div>'; return; }
+    var left = PAGED ? LTOTAL - xs.length : 0;
+    var foot = !PAGED ? '' : (xs.length ? '<div class="pt-listinfo">Showing ' + xs.length + ' of ' + LTOTAL + '</div>' : '') +
+      (left > 0 ? '<button type="button" class="pt-more" data-act="listmore"' + (S.listBusy ? ' disabled' : '') + '>' + (S.listBusy ? 'Loading…' : 'Show ' + Math.min(left, (P.list && P.list.per_page) || 20) + ' more') + '</button>' : '') +
+      (S.listErr && xs.length ? '<div class="pt-empty">More could not be loaded. <button type="button" class="pt-more" data-act="listmore">Try again</button></div>' : '');
+    el.innerHTML = (xs.length ? xs.map(function (t) {
       var s = t.series[0], a = actual(s), k = a.length - 1;
-      return '<a href="' + P.base_url + '/' + t.slug + '" class="pt-item ' + (S.sel === t.slug && S.view === 'single' ? 'sel' : '') + '" data-act="sel" data-v="' + t.slug + '" title="' + esc(t.name) + '">' +
+      return '<a href="' + P.base_url + '/' + t.slug + '" class="pt-item ' + (S.sel === t.slug && S.view === 'single' ? 'sel' : '') + (S.loading === t.slug ? ' loading' : '') + '" data-act="sel" data-v="' + t.slug + '" title="' + esc(t.name) + '">' +
         '<span><span class="pt-nm">' + esc(t.name) + '</span><br><span class="pt-ct">' + esc(s.name) + ' · USD/' + esc(t.unit) + '</span></span>' + spark(a.slice(-12)) +
         '<span>' + (k >= 0 ? '<span class="pt-pr">' + money(a[k][1], t) + '</span> <span class="pt-ch">' + chg(growth(a, k)) + '</span>' : '') + '</span></a>';
-    }).join('') : '<div class="pt-empty">No commodities match your search.</div>';
+    }).join('') : '<div class="pt-empty">No commodities match your search.</div>') + foot;
   }
 
   // ---------- regions & countries ----------
@@ -329,7 +379,7 @@
     var h = '<div class="pt-card"><div class="pt-tabs"><button type="button" class="pt-tab" data-act="view" data-v="single">Price chart</button><button type="button" class="pt-tab sel">Compare commodities</button></div>' +
       '<div class="pt-head"><div><h2>Compare price trends</h2><div class="pt-meta">Each line starts at 100 at the beginning of the period. First region of each commodity. Choose up to 4.</div></div>' +
       '<div class="pt-seg">' + [[6, '6M'], [12, '1Y'], [24, '2Y'], [0, 'All']].map(function (r) { return '<button type="button" class="' + (S.range === r[0] ? 'sel' : '') + '" data-act="range" data-v="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="pt-chips">' + T.map(function (t) { var k = S.cmp.indexOf(t.slug); return '<button type="button" class="pt-chip ' + (k >= 0 ? 'sel' : '') + '" data-act="cmp" data-v="' + t.slug + '"' + (k < 0 && S.cmp.length >= 4 ? ' disabled' : '') + ' title="' + esc(t.name) + '"><span class="dot" style="' + (k >= 0 ? 'background:' + CCOL[k] : '') + '"></span><span class="nm">' + esc(t.name) + '</span></button>'; }).join('') + '</div>';
+      '<div class="pt-chips">' + pool(S.cmp.concat([S.sel])).map(function (t) { var k = S.cmp.indexOf(t.slug); return '<button type="button" class="pt-chip ' + (k >= 0 ? 'sel' : '') + '" data-act="cmp" data-v="' + t.slug + '"' + (k < 0 && S.cmp.length >= 4 ? ' disabled' : '') + ' title="' + esc(t.name) + '"><span class="dot" style="' + (k >= 0 ? 'background:' + CCOL[k] : '') + '"></span><span class="nm">' + esc(t.name) + '</span></button>'; }).join('') + '</div>';
     if (!S.cmp.length) return h + '<div class="pt-empty">Pick at least one commodity to compare.</div></div>';
     var rows = S.cmp.map(function (slug, k) {
       var t = BY[slug], a = actual(t.series[0]), last = a[a.length - 1], li = mi(last[0]);
@@ -470,7 +520,7 @@
     } else if (S.modal === 'alert') {
       var at = BY[S.al.slug] || t;
       b = '<form id="ptAlertForm" novalidate><h2>Set a price alert</h2><p class="sub">Choose your condition. We check every new price and email you when it is met.</p>' +
-        '<div class="pt-al-two"><div><label for="pt-tracker">Commodity</label><select id="pt-tracker" name="tracker_id">' + T.map(function (x) { return '<option value="' + x.id + '"' + (x.slug === at.slug ? ' selected' : '') + '>' + esc(short(x.name, 60)) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="pt-al-two"><div><label for="pt-tracker">Commodity</label><select id="pt-tracker" name="tracker_id">' + pool([S.sel, at.slug]).map(function (x) { return '<option value="' + x.id + '"' + (x.slug === at.slug ? ' selected' : '') + '>' + esc(short(x.name, 60)) + '</option>'; }).join('') + '</select></div>' +
         '<div><label for="pt-aregion">Region</label><select id="pt-aregion" name="region">' + alRegionOptions(at) + '</select></div></div>' +
         '<label>Alert me when</label><div class="pt-seg" role="radiogroup">' +
         [['down', '▼ Price goes down'], ['up', '▲ Price goes up'], ['any', 'Every update']].map(function (o) {
@@ -521,7 +571,13 @@
   function renderAll() { renderTicker(); renderCats(); renderList(); renderMain(); renderModal(); }
 
   function select(slug, push) {
-    if (!BY[slug]) return;
+    if (!BY[slug] || BY[slug].light) {
+      // Not loaded in full yet: fetch it, then show it. If that fails, open its page instead.
+      S.loading = slug; renderList();
+      return full(slug).then(function () { if (S.loading !== slug) return; S.loading = null; select(slug, push); })
+        .catch(function () { S.loading = null; location.href = P.base_url + '/' + slug; });
+    }
+    S.loading = null;
     S.sel = slug; S.reg = 0; S.view = 'single'; S.copied = false; S.rows = 12; if (!hasWeekly(BY[slug].series[0])) S.freq = 'monthly';
     renderList(); renderMain();
     if (HUB && push) {
@@ -536,13 +592,26 @@
     var a = b.dataset.act, v = b.dataset.v;
     if (a === 'scrim' && e.target !== b) return;
     if (a === 'sel') { e.preventDefault(); return select(v, true); }
-    if (a === 'cat') { S.cat = v; renderCats(); renderList(); return; }
+    if (a === 'cat') { S.cat = v; renderCats(); return loadList(false); }
+    if (a === 'listmore' || a === 'listretry') return loadList(a === 'listmore' && LIST.length > 0);
     if (a === 'reg') { S.reg = +v; S.copied = false; return renderMain(); }
     if (a === 'range') { if (S.view === 'single' && view(series(BY[S.sel])).weekly) S.rangeW = +v; else S.range = +v; return renderMain(); }
     if (a === 'freq') { S.freq = v; S.rows = 12; S.copied = false; return renderMain(); }
-    if (a === 'view') { S.view = v; renderList(); return renderMain(); }
+    if (a === 'view') {
+      if (v !== 'compare') { S.view = v; renderList(); return renderMain(); }
+      // Compare needs the full history of each chosen commodity
+      b.disabled = true;
+      return fullAll(S.cmp).then(function () { S.view = 'compare'; renderList(); renderMain(); })
+        .catch(function () { b.disabled = false; S.cmp = S.cmp.filter(function (sl) { return BY[sl] && !BY[sl].light; }); S.view = 'compare'; renderList(); renderMain(); });
+    }
     if (a === 'more') { S.rows = 0; return renderMain(); }
-    if (a === 'cmp') { var k = S.cmp.indexOf(v); if (k >= 0) S.cmp.splice(k, 1); else if (S.cmp.length < 4) S.cmp.push(v); return renderMain(); }
+    if (a === 'cmp') {
+      var k = S.cmp.indexOf(v);
+      if (k >= 0) { S.cmp.splice(k, 1); return renderMain(); }
+      if (S.cmp.length >= 4) return;
+      b.disabled = true;
+      return full(v).then(function () { if (S.cmp.indexOf(v) < 0 && S.cmp.length < 4) S.cmp.push(v); renderMain(); }).catch(function () { b.disabled = false; });
+    }
     if (a === 'alert') return openAlert();
     if (a === 'alq') { S.al.value = +v; return alRefresh(true); }
     if (a === 'unlock') { loadCaptchaScript(); S.modal = a; return renderModal(); }
@@ -604,9 +673,13 @@
     var el = e.target;
     if (el.form && el.form.id === 'ptAlertForm') {
       if (el.id === 'pt-tracker') {
-        var nt = T.filter(function (x) { return String(x.id) === el.value; })[0]; if (!nt) return;
-        S.al.slug = nt.slug; S.al.reg = 0; S.al.value = null;
-        $('pt-aregion').innerHTML = alRegionOptions(nt); return alRefresh(true);
+        var nt = null; Object.keys(BY).forEach(function (k) { if (String(BY[k].id) === el.value) nt = BY[k]; }); if (!nt) return;
+        el.disabled = true;
+        return full(nt.slug).then(function (ft) {
+          el.disabled = false;
+          S.al.slug = ft.slug; S.al.reg = 0; S.al.value = null;
+          $('pt-aregion').innerHTML = alRegionOptions(ft); alRefresh(true);
+        }).catch(function () { el.disabled = false; el.value = String(BY[S.al.slug].id); });
       }
       if (el.id === 'pt-aregion') { S.al.reg = Math.max(0, seriesIndex(BY[S.al.slug], el.value)); S.al.value = null; return alRefresh(true); }
       if (el.name === 'direction' || el.name === 'type' || el.name === 'basis') {
@@ -632,11 +705,15 @@
     var q = document.querySelectorAll('#ptAlertForm .pt-qk button'); q.forEach(function (b) { b.classList.toggle('on', +b.dataset.v === +e.target.value); });
   });
   var search = $('ptSearch');
-  if (search) search.addEventListener('input', function () { S.q = this.value; renderList(); });
+  if (search) search.addEventListener('input', function () {
+    S.q = this.value.trim();
+    if (!PAGED) return renderList();
+    clearTimeout(searchTimer); searchTimer = setTimeout(function () { loadList(false); }, 250);
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.modal) { S.modal = null; renderModal(); } });
   window.addEventListener('popstate', function () {
     var slug = location.pathname.replace(/\/+$/, '').split('/').pop();
-    select(BY[slug] ? slug : T[0].slug, false);
+    select(slug && slug !== 'price-tracker' ? slug : (P.selected || T[0].slug), false);
   });
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (S.view === 'compare' && HUB) drawCompare(); else drawSingle(); }, 150); });
 

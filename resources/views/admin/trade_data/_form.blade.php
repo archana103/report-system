@@ -121,28 +121,9 @@
             </div>
         </div>
 
-        {{-- 3. HS lines shown in full --}}
-        <div class="bg-gray-900/50 rounded-2xl p-6 border border-gray-800 space-y-4">
-            <div>
-                <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider">3. HS lines shown in full</h2>
-                <p class="text-xs text-gray-500 mt-1">These lines show all their figures as free samples. On every other line only the latest months, a few partner rows and every fifth shipment are shown. If you tick none, the smallest lines (about the free share) are picked for you.</p>
-            </div>
-            <div id="hsList" class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                @forelse($hsLines as $code => $product)
-                    <label class="flex items-center gap-3 bg-gray-800/60 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-200 cursor-pointer hover:border-gray-500">
-                        <input type="checkbox" name="open_hs_codes[]" value="{{ $code }}" {{ in_array((string) $code, array_map('strval', $openSelected), true) ? 'checked' : '' }}
-                               class="w-4 h-4 rounded border-gray-600 bg-gray-900 text-indigo-500 focus:ring-indigo-500">
-                        <span class="text-gray-400 tabular-nums">{{ $code }}</span><span class="truncate">{{ $product }}</span>
-                    </label>
-                @empty
-                    <p class="text-sm text-gray-500" id="hsEmpty">The HS lines appear here after you choose the data file.</p>
-                @endforelse
-            </div>
-        </div>
-
         {{-- 4. SEO --}}
         <div class="bg-gray-900/50 rounded-2xl p-6 border border-gray-800 space-y-5">
-            <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider">4. Search engines <span class="normal-case text-gray-500 font-normal">(optional)</span></h2>
+            <h2 class="text-sm font-semibold text-gray-400 uppercase tracking-wider">3. Search engines <span class="normal-case text-gray-500 font-normal">(optional)</span></h2>
             <div>
                 <label class="block text-sm text-gray-300 mb-1.5">SEO title</label>
                 <input type="text" name="seo_title" maxlength="255" value="{{ old('seo_title', $dataset->seo_title ?? '') }}" class="{{ $input }}" placeholder="Left empty: “{title}: Import Export Data by HS Code | Epignosis Insights”">
@@ -267,7 +248,7 @@
         preview.innerHTML = html;
         preview.classList.remove('hidden');
 
-        if (codes.length) {
+        if (codes.length && hsList) {
             hsList.innerHTML = codes.map(c => `<label class="flex items-center gap-3 bg-gray-800/60 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-200 cursor-pointer hover:border-gray-500">
                 <input type="checkbox" name="open_hs_codes[]" value="${esc(c)}" ${openSelected.includes(c) ? 'checked' : ''} class="w-4 h-4 rounded border-gray-600 bg-gray-900 text-indigo-500 focus:ring-indigo-500">
                 <span class="text-gray-400 tabular-nums">${esc(c)}</span><span class="truncate">${esc(lines[c])}</span></label>`).join('');

@@ -41,11 +41,8 @@ class TradeDataImportService
             }
 
             $hsCodes = array_values(array_unique(array_column($parsed['monthly'], 'hs_code')));
-            // Keep only open HS lines that still exist; pick defaults when none are set
-            $open = array_values(array_intersect(array_map('strval', $dataset->open_hs_codes ?? []), array_map('strval', $hsCodes)));
-            if (!$open) {
-                $open = static::defaultOpenHs($parsed['monthly'], $dataset->open_percent ?: 20);
-            }
+            // No HS line is shown in full on the website any more (every line gets the free share)
+            $open = [];
 
             $dataset->fill([
                 'open_hs_codes' => $open,

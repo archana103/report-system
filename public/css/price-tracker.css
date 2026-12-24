@@ -240,3 +240,11 @@
 /* masked history rows (locked visitors) */
 .pt-table tr.lock[data-act="unlock"] { cursor: pointer; }
 .pt-table tr.lock[data-act="unlock"]:hover td { background: rgba(7,131,223,.05); }
+
+/* Commodity list loaded in pages */
+.pt-more { display: block; width: 100%; margin: 8px 0 2px; padding: 9px 12px; border: 1px solid var(--pt-line, #e5e7eb); border-radius: 10px; background: var(--pt-card, #fff); color: #0783df; font: 600 14px/1.2 inherit; cursor: pointer; }
+.pt-more:hover:not(:disabled) { border-color: #0783df; background: #eef6fd; }
+.pt-more:disabled { opacity: .6; cursor: default; }
+.pt-empty .pt-more { display: inline-block; width: auto; margin: 8px 0 0; }
+.pt-listinfo { font-size: 12px; color: #6b7280; text-align: center; margin-top: 8px; }
+.pt-item.loading { opacity: .55; pointer-events: none; }
