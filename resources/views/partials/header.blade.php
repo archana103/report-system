@@ -30,13 +30,14 @@
       </div>
     </div>
     <div class="dropdown-menu-container">
-      <a href="javascript:void(0)" class="dropdown-trigger nav-new {{ request()->is('price-tracker*') || request()->is('trade-data*') ? 'active' : '' }}">
+      <a href="javascript:void(0)" class="dropdown-trigger nav-new {{ request()->is('price-tracker*') || request()->is('trade-data*') || request()->is('arena*') ? 'active' : '' }}">
         Our Solutions<span class="new-badge" aria-label="New feature">NEW</span>
         <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
       </a>
       <div class="dropdown-menu dropdown-left-align">
         <a href="{{ url('/price-tracker') }}" class="{{ request()->is('price-tracker*') ? 'active' : '' }}">Price Tracker</a>
         <a href="{{ url('/trade-data') }}" class="{{ request()->is('trade-data*') ? 'active' : '' }}">Trade Data</a>
+        <a href="{{ url('/arena') }}" class="{{ request()->is('arena*') ? 'active' : '' }}">Arena</a>
       </div>
     </div>
     <a href="/qualitative-services" class="{{ request()->routeIs('qualitative.services') ? 'active' : '' }}">Qualitative Services</a>
