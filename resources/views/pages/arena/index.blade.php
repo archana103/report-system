@@ -124,11 +124,12 @@
         @endif
 
         <div class="td-main" style="padding:26px 0 64px">
-            @if(count($map) > 1)
+            @if(count($map) >= 1)
                 <section class="td-card">
                     <h2>Across markets: where is it hardest to compete?</h2>
                     <p class="td-lede">Concentration (how much the leaders hold) against volatility (how much share changes hands each year). Bubble size is market size; colour and number are the intensity score. Exact figures come with the full data. Select a bubble to open that market.</p>
                     <div class="ar-fig" id="arMap" style="min-height:440px"><svg id="arMapSvg" role="img" aria-label="Markets by concentration and volatility"></svg></div>
+                    @if(count($map) === 1)<p class="ar-hint" style="margin:8px 0 0">More markets will appear on this chart as they are added to Arena.</p>@endif
                 </section>
             @endif
 
@@ -156,7 +157,7 @@
     </div>
 </div>
 
-@if(count($map) > 1)
+@if(count($map) >= 1)
 <script id="arMapData" type="application/json">{!! json_encode(['map' => $map, 'base' => url('/arena')], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
 <script src="{{ asset('js/arena.js') }}?v={{ filemtime(public_path('js/arena.js')) }}" defer></script>
 @endif

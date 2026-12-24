@@ -89,11 +89,12 @@
                 </div>
             </section>
 
-            @if(count($payload['map']) > 1)
+            @if(count($payload['map']) >= 1)
                 <section class="td-card">
                     <h2>Across markets: where is it hardest to compete?</h2>
                     <p class="td-lede">Concentration (how much the leaders hold) against volatility (how much share changes hands each year). Bubble size is market size; colour and number are the intensity score. This market is outlined; select another bubble to open that market.</p>
                     <div class="ar-fig" id="arMap" style="min-height:420px"><svg id="arMapSvg" role="img" aria-label="Markets by concentration and volatility"></svg></div>
+                    @if(count($payload['map']) === 1)<p class="ar-hint" style="margin:8px 0 0">Other markets will appear on this chart as they are added to Arena.</p>@endif
                 </section>
             @endif
 
