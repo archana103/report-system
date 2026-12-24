@@ -6,7 +6,6 @@ use App\Http\Controllers\FrontendController;
 use App\Models\ArenaLead;
 use App\Models\ArenaMarket;
 use App\Services\ArenaPublicService;
-use App\Services\ArenaScoreService;
 use App\Services\SeoService;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -41,12 +40,12 @@ class ArenaController extends FrontendController
         $markets = new LengthAwarePaginator($all->forPage($page, $perPage)->values(), $all->count(), $perPage, $page,
             ['path' => url('/arena'), 'query' => $query]);
 
-        $scores = $everything->pluck('stats.score')->filter(fn ($v) => $v !== null);
+        $scores = $everything->pluck('score')->filter(fn ($v) => $v !== null);
         $hero = [
             'markets' => $everything->count(),
-            'companies' => $everything->sum(fn ($m) => $m['stats']['companies'] ?? 0),
-            'first' => $everything->pluck('stats.first_year')->filter()->min(),
-            'last' => $everything->pluck('stats.last_year')->filter()->max(),
+            'companies' => $everything->sum('companies'),
+            'first' => $everything->pluck('first_year')->filter()->min(),
+            'last' => $everything->pluck('last_year')->filter()->max(),
             'avg' => $scores->count() ? round($scores->avg()) : null,
         ];
         $categories = $everything->pluck('category')->filter()->unique()->sort()->values()->all();
@@ -56,10 +55,7 @@ class ArenaController extends FrontendController
         $seo['description'] = 'Who is gaining and losing market share, where that share went, and how hard each market is to compete in, scored 0 to 100 and tracked year by year.';
         $seo['canonical'] = $q === '' && $cat === '' && $page > 1 ? url('/arena') . '?page=' . $page : url('/arena');
 
-        $map = $everything->map(fn ($m) => [
-            'slug' => $m['slug'], 'name' => $m['short'], 'score' => $m['stats']['score'] ?? null, 'hhi' => $m['stats']['hhi'] ?? null,
-            'turnover' => $m['stats']['turnover'] ?? null, 'size' => $m['stats']['size'] ?? null, 'year' => $m['stats']['last_year'] ?? null,
-        ])->filter(fn ($p) => $p['score'] !== null && $p['hhi'] !== null && $p['turnover'] !== null)->values()->all();
+        $map = $this->arena->mapPoints();
 
         return view('pages.arena.index', compact('seo', 'markets', 'q', 'cat', 'hero', 'categories', 'map', 'everything'));
     }
@@ -95,10 +91,7 @@ class ArenaController extends FrontendController
         $payload['subjects'] = ArenaLead::$subjects;
         $payload['recaptcha_site_key'] = config('services.recaptcha.site_key');
         $all = collect($this->arena->list());
-        $payload['map'] = $all->map(fn ($m) => [
-            'slug' => $m['slug'], 'name' => $m['short'], 'score' => $m['stats']['score'] ?? null, 'hhi' => $m['stats']['hhi'] ?? null,
-            'turnover' => $m['stats']['turnover'] ?? null, 'size' => $m['stats']['size'] ?? null,
-        ])->filter(fn ($p) => $p['score'] !== null && $p['hhi'] !== null && $p['turnover'] !== null)->values()->all();
+        $payload['map'] = $this->arena->mapPoints();
 
         $others = $all->where('slug', '!=', $market->slug)
             ->sortBy(fn ($m) => $m['category'] === $market->category ? 0 : 1)->take(6)->values()->all();
@@ -107,7 +100,6 @@ class ArenaController extends FrontendController
             'seo' => $seo,
             'market' => $market,
             'payload' => $payload,
-            'band' => ArenaScoreService::band($s['score'] ?? null),
             'others' => $others,
         ]);
     }

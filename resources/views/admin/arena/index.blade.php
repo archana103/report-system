@@ -76,7 +76,7 @@
                                     <span class="text-xs text-gray-500">—</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-4 text-gray-300">{{ $m->open_percent }}%</td>
+                            <td class="px-5 py-4 text-gray-300">{{ \App\Models\ArenaMarket::OPEN_PERCENT }}%</td>
                             <td class="px-5 py-4">
                                 <form action="{{ route('admin.arena.toggle', $m) }}" method="POST">
                                     @csrf

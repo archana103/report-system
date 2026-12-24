@@ -38,7 +38,9 @@ class ArenaMarket extends Model
 
     public static array $groups = ['Global leader', 'Global', 'Regional', 'Local', 'Others'];
 
-    public static array $openPercents = [10, 20, 25, 30, 50];
+    /** Share of the data shown free on the public pages: 1 figure in every 100 / OPEN_PERCENT, and the same share of company names. Same for every market. */
+    public const OPEN_PERCENT = 20;
+    public static array $openPercents = [self::OPEN_PERCENT];
 
     public function weightsOrDefault(): array
     {

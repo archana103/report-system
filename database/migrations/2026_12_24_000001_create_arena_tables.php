@@ -25,7 +25,7 @@ return new class extends Migration
             $table->text('summary')->nullable();
             $table->json('weights')->nullable();                           // per-market score weights (%)
             $table->json('scales')->nullable();                            // per-market full-score values
-            $table->unsignedTinyInteger('open_percent')->default(20);      // share of figures shown free
+            $table->unsignedTinyInteger('open_percent')->default(15);      // share of figures shown free
             $table->json('stats')->nullable();                             // years, companies, latest score ... refreshed on upload
             $table->string('seo_title')->nullable();
             $table->string('seo_description', 500)->nullable();

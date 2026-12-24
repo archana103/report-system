@@ -78,13 +78,9 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                    <label class="block text-sm text-gray-300 mb-1.5">Data shown free <span class="text-rose-400">*</span></label>
-                    <select name="open_percent" class="{{ $input }}">
-                        @foreach(\App\Models\ArenaMarket::$openPercents as $p)
-                            <option value="{{ $p }}" {{ (int) old('open_percent', $market->open_percent ?? 20) === $p ? 'selected' : '' }}>{{ $p }}%</option>
-                        @endforeach
-                    </select>
-                    <p class="text-xs text-gray-500 mt-1">About this share of company figures is shown; the rest shows XXXX until the visitor sends the request form.</p>
+                    <label class="block text-sm text-gray-300 mb-1.5">Data shown free</label>
+                    <div class="{{ $input }} text-gray-300">{{ \App\Models\ArenaMarket::OPEN_PERCENT }}% of companies (same for every Arena market)</div>
+                    <p class="text-xs text-gray-500 mt-1">Visitors see the intensity score, the names of up to {{ \App\Models\ArenaMarket::OPEN_PERCENT }}% of companies (always the leader) and 1 figure in every {{ (int) round(100 / \App\Models\ArenaMarket::OPEN_PERCENT) }} in each table and chart. The rest shows XX.X until they send the request form.</p>
                 </div>
                 <div>
                     <label class="block text-sm text-gray-300 mb-1.5">Order in the list</label>

@@ -3,7 +3,6 @@
 @section('content')
 <link rel="stylesheet" href="{{ asset('css/trade-data.css') }}?v={{ filemtime(public_path('css/trade-data.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/arena.css') }}?v={{ filemtime(public_path('css/arena.css')) }}">
-@php($bandOf = fn ($s) => \App\Services\ArenaScoreService::band($s))
 
 <div class="td-page">
     <section class="td-hero">
@@ -33,8 +32,7 @@
         <div class="td-ticker" aria-label="Competitive intensity by market"><div class="td-ticker-in">
             @foreach([1, 2] as $copy)
                 @foreach($everything as $m)
-                    @php($c = $m['stats']['score_change'] ?? null)
-                    <span class="td-it" @if($copy === 2) aria-hidden="true" @endif>{{ $m['short'] }} · intensity<b>{{ round($m['stats']['score'] ?? 0) }}</b>@if($c !== null)<span class="{{ $c >= 0 ? 'td-down' : 'td-up' }}">{{ $c >= 0 ? '▲' : '▼' }} {{ number_format(abs($c), 1) }}</span>@endif</span>
+                    <span class="td-it" @if($copy === 2) aria-hidden="true" @endif>{{ $m['short'] }} · intensity<b>{{ $m['score'] ?? '—' }}</b><span style="color:{{ $m['band'][1] }}">{{ $m['band'][0] }}</span></span>
                 @endforeach
             @endforeach
         </div></div>
@@ -64,31 +62,28 @@
         @if($markets->count())
             <div class="ar-grid">
                 @foreach($markets as $m)
-                    @php($s = $m['stats'] ?? [])
-                    @php([$bl, $bc] = $bandOf($s['score'] ?? null))
-                    @php($c = $s['score_change'] ?? null)
+                    @php([$bl, $bc] = $m['band'])
                     <a href="{{ url('/arena/' . $m['slug']) }}" class="td-card ar-mcard">
                         <div class="top">
                             <div>
                                 <div class="td-eyebrow">{{ trim(($m['category'] ?: 'Market') . ($m['geography'] ? ' · ' . $m['geography'] : '')) }}</div>
                                 <h3>{{ $m['name'] }}</h3>
                             </div>
-                            @if(($s['score'] ?? null) !== null)
+                            @if($m['score'] !== null)
                                 <div class="sc">
-                                    <span class="ar-badge" style="background:{{ $bc }}">{{ round($s['score']) }}</span>
+                                    <span class="ar-badge" style="background:{{ $bc }}">{{ $m['score'] }}</span>
                                     <span class="ar-band" style="color:{{ $bc }}">{{ $bl }}</span>
-                                    @if($c !== null)<span class="ar-ch {{ $c >= 0 ? 'hot' : 'cool' }}">{{ $c >= 0 ? '▲' : '▼' }} {{ number_format(abs($c), 1) }} on {{ ($s['last_year'] ?? 0) - 1 }}</span>@endif
                                 </div>
                             @endif
                         </div>
-                        @if(($s['score'] ?? null) !== null)
-                            <div class="ar-meter" aria-hidden="true"><i style="left:{{ max(0, min(100, $s['score'])) }}%"></i></div>
+                        @if($m['score'] !== null)
+                            <div class="ar-meter" aria-hidden="true"><i style="left:{{ max(0, min(100, $m['score'])) }}%"></i></div>
                         @endif
                         @if($m['summary'])<p>{{ \Illuminate\Support\Str::limit($m['summary'], 150) }}</p>@endif
                         <div class="ar-facts">
-                            <div><small>Top 3 share</small><b>{{ isset($s['cr3']) ? number_format($s['cr3'], 1) . '%' : '—' }}</b></div>
-                            <div><small>Companies</small><b>{{ $s['companies'] ?? 0 }}</b></div>
-                            <div><small>Years</small><b>{{ ($s['first_year'] ?? '') }}–{{ substr((string) ($s['last_year'] ?? ''), 2) }}</b></div>
+                            <div><small>Top 3 share</small><b class="ar-x">🔒 XX.X%</b></div>
+                            <div><small>Companies</small><b>{{ $m['companies'] }}</b></div>
+                            <div><small>Years</small><b>{{ $m['first_year'] }}–{{ substr((string) $m['last_year'], 2) }}</b></div>
                         </div>
                     </a>
                 @endforeach
@@ -132,7 +127,7 @@
             @if(count($map) > 1)
                 <section class="td-card">
                     <h2>Across markets: where is it hardest to compete?</h2>
-                    <p class="td-lede">Concentration (how much the leaders hold) against volatility (how much share changes hands each year). Bubble size is market size; colour is the intensity score. Select a bubble to open that market.</p>
+                    <p class="td-lede">Concentration (how much the leaders hold) against volatility (how much share changes hands each year). Bubble size is market size; colour and number are the intensity score. Exact figures come with the full data. Select a bubble to open that market.</p>
                     <div class="ar-fig" id="arMap" style="min-height:440px"><svg id="arMapSvg" role="img" aria-label="Markets by concentration and volatility"></svg></div>
                 </section>
             @endif

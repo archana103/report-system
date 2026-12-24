@@ -39,6 +39,7 @@ html[data-theme="dark"] .td-page { --ar-others: #475569; }
 .ar-facts div { background: var(--td-pan); border-radius: 10px; padding: 7px 10px; }
 .ar-facts small { display: block; font-size: 11.5px; color: var(--td-muted); }
 .ar-facts b { font: 600 15px 'Poppins', sans-serif; color: var(--td-ink); }
+.ar-facts b.ar-x { color: var(--td-muted); font-size: 13.5px; letter-spacing: .04em; }
 
 /* Hub: how it works */
 .ar-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -91,3 +92,10 @@ html[data-theme="dark"] .td-page { --ar-others: #475569; }
 .td-tbl tr.ar-locked td { color: var(--td-muted); }
 .td-tbl td.ar-x { letter-spacing: .08em; color: var(--td-muted); }
 .ar-unlockbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--td-blue-soft); color: var(--td-ink); font-size: 13.5px; }
+
+/* Locked chart: a hatched placeholder with a centred lock and button */
+.ar-veil { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; background: var(--td-card); border: 1px solid var(--td-line); border-radius: 14px; padding: 14px 18px; box-shadow: 0 8px 24px rgba(0,0,0,.08); color: var(--td-ink); font-size: 13.5px; }
+.ar-veil svg { width: 22px; height: 22px; color: var(--td-blue); }
+.ar-veil .td-btn { min-height: 36px; padding: 6px 16px; font-size: 13px; }
+.ar-kpi .ar-x, .ar-x { color: var(--td-muted); letter-spacing: .06em; }
+.ar-kpi strong.ar-x { font-size: 17px; }
