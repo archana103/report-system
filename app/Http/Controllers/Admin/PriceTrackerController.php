@@ -14,6 +14,8 @@ use Illuminate\Validation\Rule;
 
 class PriceTrackerController extends Controller
 {
+    use \App\Http\Controllers\Admin\Concerns\ManagesEnquiries;
+
     public const REPORT_TYPE = 'Pricing Tracker';
 
     public function __construct(protected PriceTrackerImportService $importer)
@@ -224,6 +226,12 @@ class PriceTrackerController extends Controller
     protected function leadsQuery(Request $request)
     {
         $q = PriceTrackerLead::with(['tracker:id,name,slug,report_id', 'tracker.report.reportDetail:id,report_list_id,slug_url', 'regionSeries:id,region,country'])->latest();
+        if ($from = $request->input('from')) {
+            $q->whereDate('created_at', '>=', $from);
+        }
+        if ($to = $request->input('to')) {
+            $q->whereDate('created_at', '<=', $to);
+        }
         if ($type = $request->input('type')) {
             match ($type) {
                 'alert' => $q->where('unlock_context', 'like', 'alert:%'),
@@ -484,5 +492,15 @@ class PriceTrackerController extends Controller
             ->whereDoesntHave('priceTracker')
             ->orderBy('name')
             ->get(['id', 'name']);
+    }
+
+    public function bulkDestroyLeads(Request $request)
+    {
+        return $this->bulkDelete(\App\Models\PriceTrackerLead::class, $request);
+    }
+
+    public function bulkStatusLeads(Request $request)
+    {
+        return $this->bulkChangeStatus(\App\Models\PriceTrackerLead::class, $request);
     }
 }

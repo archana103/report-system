@@ -14,6 +14,7 @@ class Blog extends Model
         'description',
         'url',
         'author_name',
+        'status',
         'image',
     ];
 

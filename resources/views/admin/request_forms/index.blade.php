@@ -12,22 +12,18 @@
             <p class="text-gray-400 text-sm mt-1">Manage general inquiry request forms.</p>
         </div>
 
-        <!-- Search Form -->
-        <div class="w-full md:max-w-sm">
-            <form method="GET" action="{{ route('admin.request_forms.index') }}" class="relative w-full">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search requests..." class="w-full bg-gray-900/50 border border-gray-700 text-white pl-4 pr-10 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors shadow-inner">
-                <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </button>
-            </form>
         </div>
-    </div>
+
+    <x-admin.toolbar :action="route('admin.request_forms.index')" placeholder="Search name, email, subject…" />
+
+    <x-admin.bulk-bar :delete="route('admin.request_forms.bulk_delete')" noun="requests" />
 
     <!-- Data Table -->
     <div class="overflow-x-auto bg-gray-900/50 rounded-2xl border border-gray-800 shadow-inner relative z-10">
         <table class="w-full text-left text-sm text-gray-400">
             <thead class="text-xs text-gray-500 uppercase bg-gray-800/50 border-b border-gray-700">
                 <tr>
+                    <th class="px-4 py-4 w-10"><input type="checkbox" class="bulk-all rounded border-gray-600 bg-gray-800 text-indigo-500 focus:ring-indigo-500 cursor-pointer" aria-label="Select all"></th>
                     <th scope="col" class="px-6 py-4 font-medium">Name</th>
                     <th scope="col" class="px-6 py-4 font-medium">Email</th>
                     <th scope="col" class="px-6 py-4 font-medium">Usage</th>
@@ -41,6 +37,7 @@
             <tbody>
                 @forelse ($requests as $req)
                 <tr class="border-b border-gray-800 last:border-0 hover:bg-gray-800/20 transition-colors">
+                    <td class="px-4 py-4"><input type="checkbox" name="ids[]" value="{{ $req->id }}" form="bulkForm" class="bulk-check rounded border-gray-600 bg-gray-800 text-indigo-500 focus:ring-indigo-500 cursor-pointer" aria-label="Select row"></td>
                     <td class="px-6 py-4 font-medium text-gray-200 whitespace-nowrap">{{ $req->name ?? '—' }}</td>
                     <td class="px-6 py-4">{{ $req->email ?? '—' }}</td>
                     <td class="px-6 py-4 whitespace-nowrap">
@@ -73,7 +70,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="px-6 py-8 text-center text-gray-500">No request forms found.</td>
+                    <td colspan="8" class="px-6 py-8 text-center text-gray-500">No request forms found.</td>
                 </tr>
                 @endforelse
             </tbody>

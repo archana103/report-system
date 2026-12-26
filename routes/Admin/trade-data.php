@@ -13,6 +13,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Leads from the "Request full access" form
     Route::get('/trade-data-leads',            [TradeDataController::class, 'leads'])->name('trade-data-leads.index');
+    Route::post('/trade-data-leads/bulk-delete', [TradeDataController::class, 'bulkDestroyLeads'])->name('trade-data-leads.bulk_delete');
+    Route::post('/trade-data-leads/bulk-status', [TradeDataController::class, 'bulkStatusLeads'])->name('trade-data-leads.bulk_status');
     Route::get('/trade-data-leads/export',     [TradeDataController::class, 'exportLeads'])->name('trade-data-leads.export');
     Route::put('/trade-data-leads/{lead}',     [TradeDataController::class, 'updateLead'])->whereNumber('lead')->name('trade-data-leads.update');
     Route::delete('/trade-data-leads/{lead}',  [TradeDataController::class, 'destroyLead'])->whereNumber('lead')->name('trade-data-leads.destroy');

@@ -15,7 +15,7 @@ class BlogService
      */
     public function getRecentBlogs()
     {
-        return Blog::latest()
+        return Blog::where('status', 'Active')->latest()
             ->take(5)
             ->get()
             ->map(fn($blog) => $this->formatBlog($blog));
@@ -34,7 +34,7 @@ class BlogService
 
     public function getAllBlogs(Request $request)
     {
-        $blogs = Blog::orderBy('created_at', 'desc')->paginate(12);
+        $blogs = Blog::where('status', 'Active')->orderBy('created_at', 'desc')->paginate(12);
 
         $blogs->getCollection()->transform(function ($blog) {
             return [

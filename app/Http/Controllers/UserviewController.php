@@ -491,16 +491,16 @@ class UserviewController extends Controller
 
         // Verify ReCAPTCHA with Google API
         $recaptchaSecret = config('services.recaptcha.secret');
-        if ($recaptchaSecret && $recaptchaSecret !== 'your_secret_key' && $request->has('g-recaptcha-response')) {
-            $response = \Illuminate\Support\Facades\Http::withoutVerifying()->asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+        if ($recaptchaSecret && $recaptchaSecret !== 'your_secret_key') {
+            $response = \Illuminate\Support\Facades\Http::asForm()->timeout(8)->post('https://www.google.com/recaptcha/api/siteverify', [
                 'secret' => $recaptchaSecret,
                 'response' => $request->input('g-recaptcha-response'),
                 'remoteip' => $request->ip(),
             ]);
 
-            $recaptchaData = $response->json();
+            $recaptchaData = $response->json() ?: [];
 
-            if (!$recaptchaData['success']) {
+            if (!($recaptchaData['success'] ?? false)) {
                 if ($request->wantsJson()) {
                     return response()->json([
                         'message' => 'ReCAPTCHA validation failed. Please try again.',
@@ -568,16 +568,16 @@ class UserviewController extends Controller
 
         // Verify ReCAPTCHA with Google API
         $recaptchaSecret = config('services.recaptcha.secret');
-        if ($recaptchaSecret && $recaptchaSecret !== 'your_secret_key' && $request->has('g-recaptcha-response')) {
-            $response = \Illuminate\Support\Facades\Http::withoutVerifying()->asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+        if ($recaptchaSecret && $recaptchaSecret !== 'your_secret_key') {
+            $response = \Illuminate\Support\Facades\Http::asForm()->timeout(8)->post('https://www.google.com/recaptcha/api/siteverify', [
                 'secret' => $recaptchaSecret,
                 'response' => $request->input('g-recaptcha-response'),
                 'remoteip' => $request->ip(),
             ]);
 
-            $recaptchaData = $response->json();
+            $recaptchaData = $response->json() ?: [];
 
-            if (!$recaptchaData['success']) {
+            if (!($recaptchaData['success'] ?? false)) {
                 if ($request->wantsJson()) {
                     return response()->json([
                         'message' => 'ReCAPTCHA validation failed. Please try again.',
@@ -638,6 +638,7 @@ class UserviewController extends Controller
     public function getBlogDetail($slug)
     {
         $blog = \App\Models\Blog::with('blogDetail')
+            ->where('status', 'Active')
             ->where('url', $slug)
             ->first();
 
@@ -646,7 +647,7 @@ class UserviewController extends Controller
         }
 
         // Fetch related articles (excluding this one)
-        $relatedArticles = \App\Models\Blog::where('id', '!=', $blog->id)
+        $relatedArticles = \App\Models\Blog::where('status', 'Active')->where('id', '!=', $blog->id)
             ->orderBy('created_at', 'desc')
             ->take(3)
             ->get()

@@ -13,21 +13,16 @@
 
 
 
-    <!-- Search Form -->
-    <div class="mb-6 flex justify-end">
-        <form method="GET" action="{{ route('admin.purchases.index') }}" class="relative w-full max-w-sm">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by name or email..." class="w-full bg-gray-900/50 border border-gray-700/50 text-white pl-4 pr-10 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition-colors shadow-inner">
-            <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            </button>
-        </form>
-    </div>
+    <x-admin.toolbar :action="route('admin.purchases.index')" placeholder="Search name, email, company…" />
+
+    <x-admin.bulk-bar :delete="route('admin.purchases.bulk_delete')" noun="purchases" />
 
     <!-- Data Table -->
     <div class="overflow-x-auto bg-gray-900/50 rounded-2xl border border-gray-800 shadow-inner">
         <table class="w-full text-left text-sm text-gray-400">
             <thead class="text-[10px] text-gray-400 uppercase font-bold tracking-wider bg-[#1B2230] border-b border-gray-700/50">
                 <tr>
+                    <th class="px-4 py-4 w-10"><input type="checkbox" class="bulk-all rounded border-gray-600 bg-gray-800 text-indigo-500 focus:ring-indigo-500 cursor-pointer" aria-label="Select all"></th>
                     <th scope="col" class="px-5 py-4">SR</th>
                     <th scope="col" class="px-5 py-4 min-w-[200px]">CUSTOMER</th>
                     <th scope="col" class="px-5 py-4 min-w-[200px]">REPORT</th>
@@ -40,6 +35,7 @@
             <tbody>
                 @forelse ($purchases as $index => $purchase)
                 <tr class="border-b border-gray-700/50 last:border-0 hover:bg-[#1B2230]/50 transition-colors bg-[#151B26]">
+                    <td class="px-4 py-4"><input type="checkbox" name="ids[]" value="{{ $purchase->id }}" form="bulkForm" class="bulk-check rounded border-gray-600 bg-gray-800 text-indigo-500 focus:ring-indigo-500 cursor-pointer" aria-label="Select row"></td>
                     <td class="px-5 py-4 text-gray-300 font-medium whitespace-nowrap">{{ $purchases->firstItem() + $index }}</td>
                     <td class="px-5 py-4">
                         <div class="font-medium text-gray-200">{{ $purchase->full_name }}</div>
@@ -78,7 +74,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="7" class="px-6 py-8 text-center text-gray-500">No purchases found.</td>
+                    <td colspan="8" class="px-6 py-8 text-center text-gray-500">No purchases found.</td>
                 </tr>
                 @endforelse
             </tbody>

@@ -8,6 +8,9 @@ use App\Models\BlogRequest;
 
 class BlogRequestController extends Controller
 {
+    use \App\Http\Controllers\Admin\Concerns\StreamsCsv;
+    use \App\Http\Controllers\Admin\Concerns\ManagesEnquiries;
+
     public function index(Request $request)
     {
         $query = BlogRequest::with('blog');
@@ -26,7 +29,18 @@ class BlogRequestController extends Controller
             });
         }
 
-        $requests = $query->orderBy('created_at', 'desc')->paginate(20);
+        $this->applyDateAndStatusFilters($query, $request, 'blog_requests');
+        $query->orderBy('created_at', 'desc');
+
+        if ($request->boolean('export')) {
+            return $this->streamCsv('blog-requests', $query, [
+                'Name' => 'full_name', 'Email' => 'email', 'Phone' => 'phone', 'Company' => 'company_name',
+                'Country' => 'country', 'Usage' => 'usage', 'Blog' => 'blog.title',
+                'Submitted At' => fn ($r) => $r->created_at?->format('Y-m-d H:i'),
+            ]);
+        }
+
+        $requests = $query->paginate(20);
 
         return view('admin.blog_requests.index', compact('requests'));
     }
@@ -37,5 +51,19 @@ class BlogRequestController extends Controller
         $blogRequest->delete();
 
         return redirect()->back()->with('success', 'Blog Request deleted successfully!');
+    }
+    public function updateStatus(Request $request, $id)
+    {
+        return $this->changeStatus(\App\Models\BlogRequest::class, $id, $request);
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        return $this->bulkDelete(\App\Models\BlogRequest::class, $request);
+    }
+
+    public function bulkStatus(Request $request)
+    {
+        return $this->bulkChangeStatus(\App\Models\BlogRequest::class, $request);
     }
 }

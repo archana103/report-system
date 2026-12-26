@@ -31,9 +31,6 @@
         </a>
     </div>
 
-    @if(session('success'))
-        <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-4 rounded-xl text-sm mb-5 relative z-10">{{ session('success') }}</div>
-    @endif
 
     {{-- Status tabs --}}
     <div class="flex flex-wrap gap-2 mb-4 relative z-10">
@@ -61,16 +58,23 @@
                 <option value="{{ $s }}" {{ request('subject') === $s ? 'selected' : '' }}>{{ $s }}</option>
             @endforeach
         </select>
+        <div class="flex items-center gap-2 text-xs text-gray-500">
+            <label>From</label><input type="date" name="from" value="{{ request('from') }}" class="bg-gray-900/50 border border-gray-700 text-white px-3 py-2 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 [color-scheme:dark]">
+            <label>To</label><input type="date" name="to" value="{{ request('to') }}" class="bg-gray-900/50 border border-gray-700 text-white px-3 py-2 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 [color-scheme:dark]">
+        </div>
         <button type="submit" class="px-5 py-2.5 bg-gray-700 hover:bg-gray-600 text-white text-sm rounded-xl transition-colors">Filter</button>
-        @if(request()->hasAny(['search', 'market', 'subject']))
+        @if(request()->hasAny(['search', 'market', 'subject', 'from', 'to']))
             <a href="{{ route('admin.arena-leads.index', $tab ? ['status' => $tab] : []) }}" class="px-5 py-2.5 border border-gray-600 text-gray-300 text-sm rounded-xl hover:border-gray-500">Clear</a>
         @endif
     </form>
+
+    <x-admin.bulk-bar :delete="route('admin.arena-leads.bulk_delete')" :status="route('admin.arena-leads.bulk_status')" :statuses="\App\Models\ArenaLead::$statuses" noun="leads" />
 
     <div class="overflow-x-auto bg-gray-900/50 rounded-2xl border border-gray-800 shadow-inner relative z-10">
         <table class="w-full text-left text-sm text-gray-400">
             <thead class="text-xs text-gray-500 uppercase bg-gray-800/50 border-b border-gray-700">
                 <tr>
+                    <th class="px-4 py-4 w-10"><input type="checkbox" class="bulk-all rounded border-gray-600 bg-gray-800 text-indigo-500 focus:ring-indigo-500 cursor-pointer" aria-label="Select all"></th>
                     <th class="px-5 py-4 font-medium">Name / Email</th>
                     <th class="px-5 py-4 font-medium">Company</th>
                     <th class="px-5 py-4 font-medium">Subject</th>
@@ -100,6 +104,7 @@
                         ];
                     @endphp
                     <tr class="border-b border-gray-800 last:border-0 hover:bg-gray-800/20 transition-colors">
+                        <td class="px-4 py-4"><input type="checkbox" name="ids[]" value="{{ $lead->id }}" form="bulkForm" class="bulk-check rounded border-gray-600 bg-gray-800 text-indigo-500 focus:ring-indigo-500 cursor-pointer" aria-label="Select row"></td>
                         <td class="px-5 py-4">
                             <div class="font-medium text-gray-200 whitespace-nowrap">{{ $lead->full_name }}</div>
                             <div class="text-xs whitespace-nowrap">{{ $lead->work_email }} @if($personal)<span class="text-amber-400">· personal</span>@endif</div>
@@ -119,7 +124,7 @@
                                         class="flex items-center justify-center w-8 h-8 rounded bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 hover:text-indigo-300 transition-colors border border-indigo-500/20" title="View / edit">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 </button>
-                                <form method="POST" action="{{ route('admin.arena-leads.destroy', $lead->id) }}" onsubmit="return confirm('Delete this lead? This cannot be undone.')">
+                                <form method="POST" action="{{ route('admin.arena-leads.destroy', $lead->id) }}" data-confirm="Delete this lead? This cannot be undone." data-confirm-title="Delete lead">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="flex items-center justify-center w-8 h-8 rounded bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 hover:text-rose-300 transition-colors border border-rose-500/20" title="Delete">
@@ -130,7 +135,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-6 py-8 text-center text-gray-500">No leads yet.</td></tr>
+                    <tr><td colspan="8" class="px-6 py-8 text-center text-gray-500">No leads yet.</td></tr>
                 @endforelse
             </tbody>
         </table>

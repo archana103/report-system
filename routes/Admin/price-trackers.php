@@ -11,6 +11,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Leads from the website forms (unlock, price alerts, price requests)
     Route::get('/price-tracker-leads',                 [PriceTrackerController::class, 'leads'])->name('price-tracker-leads.index');
+    Route::post('/price-tracker-leads/bulk-delete', [PriceTrackerController::class, 'bulkDestroyLeads'])->name('price-tracker-leads.bulk_delete');
+    Route::post('/price-tracker-leads/bulk-status', [PriceTrackerController::class, 'bulkStatusLeads'])->name('price-tracker-leads.bulk_status');
     Route::get('/price-tracker-leads/export',          [PriceTrackerController::class, 'exportLeads'])->name('price-tracker-leads.export');
     Route::put('/price-tracker-leads/{lead}',          [PriceTrackerController::class, 'updateLead'])->whereNumber('lead')->name('price-tracker-leads.update');
     Route::delete('/price-tracker-leads/{lead}',       [PriceTrackerController::class, 'destroyLead'])->whereNumber('lead')->name('price-tracker-leads.destroy');

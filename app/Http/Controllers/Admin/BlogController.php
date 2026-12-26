@@ -44,6 +44,7 @@ class BlogController extends Controller
             'description' => 'nullable|string',
             'url' => 'nullable|string',
             'author_name' => 'nullable|string',
+            'status' => 'required|in:Active,Inactive',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
@@ -86,6 +87,7 @@ class BlogController extends Controller
             'description' => 'nullable|string',
             'url' => 'nullable|string',
             'author_name' => 'nullable|string',
+            'status' => 'required|in:Active,Inactive',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 

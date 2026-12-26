@@ -31,6 +31,7 @@
                     <th scope="col" class="px-6 py-4 font-medium">Title</th>
                     <th scope="col" class="px-6 py-4 font-medium">Author Name</th>
                     <th scope="col" class="px-6 py-4 font-medium">URL</th>
+                    <th scope="col" class="px-6 py-4 font-medium">Status</th>
                     <th scope="col" class="px-6 py-4 font-medium">Created At</th>
                     <th scope="col" class="px-6 py-4 font-medium text-right">Actions</th>
                 </tr>
@@ -53,6 +54,13 @@
                         {{ $blog->url ?? 'N/A' }}
                     </td>
                     <td class="px-6 py-4">
+                        @if(strtolower($blog->status ?? 'active') === 'active')
+                            <span class="inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-[11px] font-bold bg-[#044c3c] text-emerald-400 border border-emerald-500/20"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Active</span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-[11px] font-bold bg-[#4c1d1a] text-rose-400 border border-rose-500/20"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>Inactive</span>
+                        @endif
+                    </td>
+                    <td class="px-6 py-4">
                         {{ $blog->created_at->format('M d, Y') }}
                     </td>
                     <td class="px-6 py-4 text-right">
@@ -68,7 +76,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="px-6 py-8 text-center text-gray-500">No blogs found.</td>
+                    <td colspan="7" class="px-6 py-8 text-center text-gray-500">No blogs found.</td>
                 </tr>
                 @endforelse
             </tbody>

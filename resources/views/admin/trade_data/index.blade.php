@@ -13,17 +13,10 @@
             </div>
             <div class="flex items-center gap-3">
                 <a href="{{ route('admin.trade-datasets.template') }}" class="px-4 py-2.5 border border-gray-600 hover:border-gray-500 text-gray-300 text-sm rounded-xl transition-all">Upload format</a>
-                <a href="{{ route('admin.trade-datasets.create') }}"
-                   class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold rounded-xl transition-all shadow-lg">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    Add Trade Data
-                </a>
+                <x-admin.add-button :href="route('admin.trade-datasets.create')">Add Trade Data</x-admin.add-button>
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-4 rounded-xl text-sm">{{ session('success') }}</div>
-        @endif
         @include('admin.price_trackers._alerts')
 
         <form method="GET" class="flex gap-3 flex-wrap">
@@ -77,13 +70,9 @@
                                 </form>
                             </td>
                             <td class="px-5 py-4">
-                                <div class="flex items-center gap-3">
-                                    <a href="{{ route('admin.trade-datasets.edit', $d) }}" class="text-indigo-400 hover:text-indigo-300 text-xs font-medium">Edit</a>
-                                    <form action="{{ route('admin.trade-datasets.destroy', $d) }}" method="POST" onsubmit="return confirm('Delete {{ addslashes($d->title) }} and all its data? Leads are kept.')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-rose-400 hover:text-rose-300 text-xs font-medium">Delete</button>
-                                    </form>
+                                <div class="flex items-center gap-2">
+                                    <x-admin.icon-edit :href="route('admin.trade-datasets.edit', $d)" />
+                                    <x-admin.icon-delete :action="route('admin.trade-datasets.destroy', $d)" title="Delete trade data page" :message="'Delete ' . $d->title . ' and all its data? Leads are kept.'" />
                                 </div>
                             </td>
                         </tr>

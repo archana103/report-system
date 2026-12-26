@@ -766,7 +766,7 @@
                             'Content-Type': 'application/json',
                             'X-CSRF-TOKEN': '{{ csrf_token() }}'
                         },
-                        body: JSON.stringify({ pricing_id: formData.pricing_id })
+                        body: JSON.stringify({ pricing_id: formData.pricing_id, report_detail_id: formData.report_detail_id })
                     }).then(res => res.json()).then(resData => {
                         if (resData.id) {
                             return resData.id;

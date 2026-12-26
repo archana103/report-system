@@ -13,7 +13,8 @@ class PaypalController extends Controller
     {
         try {
             $request->validate([
-                'pricing_id' => 'required|exists:pricings,id'
+                'pricing_id' => 'required|exists:pricings,id',
+                'report_detail_id' => 'required|exists:report_details,id',
             ]);
 
             $pricing = \App\Models\Pricing::findOrFail($request->pricing_id);
@@ -36,9 +37,20 @@ class PaypalController extends Controller
                 ]
             ]);
 
+            if (!empty($order['id'])) {
+                // Remember what was priced on the server so capture cannot be pointed at a different item.
+                \Illuminate\Support\Facades\Cache::put('paypal_order:' . $order['id'], [
+                    'pricing_id' => $pricing->id,
+                    'report_detail_id' => (int) $request->report_detail_id,
+                    'amount' => $formatted_cost,
+                    'currency' => config('paypal.currency', 'USD'),
+                ], now()->addHours(2));
+            }
+
             return response()->json($order);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            \Illuminate\Support\Facades\Log::error('PayPal createOrder failed: ' . $e->getMessage());
+            return response()->json(['error' => 'Unable to start the payment. Please try again.'], 500);
         }
     }
 
@@ -54,6 +66,11 @@ class PaypalController extends Controller
             'country' => 'required|string|max:255',
         ]);
 
+        $expected = \Illuminate\Support\Facades\Cache::get('paypal_order:' . $orderId);
+        if (!$expected) {
+            return response()->json(['error' => 'Unknown or expired order.'], 422);
+        }
+
         $provider = new PayPalClient;
 
         $provider->setApiCredentials(config('paypal'));
@@ -65,10 +82,18 @@ class PaypalController extends Controller
         $response = $provider->capturePaymentOrder($orderId);
 
         if (isset($response['status']) && $response['status'] == 'COMPLETED') {
+            $capture = $response['purchase_units'][0]['payments']['captures'][0] ?? null;
+            $paid = $capture['amount']['value'] ?? null;
+            $cur = $capture['amount']['currency_code'] ?? null;
+            if ($paid === null || abs((float) $paid - (float) $expected['amount']) > 0.001 || $cur !== $expected['currency']) {
+                \Illuminate\Support\Facades\Log::warning('PayPal amount mismatch', ['order' => $orderId, 'paid' => $paid, 'expected' => $expected['amount']]);
+                return response()->json(['error' => 'Payment amount did not match. Please contact support.'], 422);
+            }
+            \Illuminate\Support\Facades\Cache::forget('paypal_order:' . $orderId);
             ReportPurchase::create([
                 'paypal_order_id' => $orderId,
-                'report_detail_id' => $request->report_detail_id,
-                'pricing_id' => $request->pricing_id,
+                'report_detail_id' => $expected['report_detail_id'],
+                'pricing_id' => $expected['pricing_id'],
                 'payment_status' => $response['status'],
                 'full_name' => $request->full_name,
                 'business_email' => $request->business_email,

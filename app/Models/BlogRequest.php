@@ -16,10 +16,19 @@ class BlogRequest extends Model
         'phone',
         'company_name',
         'country',
+        'status'
     ];
+
 
     public function blog()
     {
         return $this->belongsTo(Blog::class);
     }
+    public static array $statuses = [
+        'new'       => 'New',
+        'contacted' => 'Contacted',
+        'qualified' => 'Qualified',
+        'converted' => 'Converted',
+        'closed'    => 'Closed',
+    ];
 }

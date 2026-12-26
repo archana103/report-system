@@ -193,7 +193,7 @@ class TradeDataController extends FrontendController
         $ok = false;
         if ($token !== '') {
             try {
-                $res = \Illuminate\Support\Facades\Http::withoutVerifying()->asForm()->timeout(8)
+                $res = \Illuminate\Support\Facades\Http::asForm()->timeout(8)
                     ->post('https://www.google.com/recaptcha/api/siteverify', [
                         'secret' => $secret, 'response' => $token, 'remoteip' => $request->ip(),
                     ])->json();

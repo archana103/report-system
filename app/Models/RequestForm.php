@@ -13,6 +13,15 @@ class RequestForm extends Model
         'phone',
         'subject',
         'specific_research_requirement',
-        'report_name'
+        'report_name',
+        'status'
+    ];
+
+    public static array $statuses = [
+        'new'       => 'New',
+        'contacted' => 'Contacted',
+        'qualified' => 'Qualified',
+        'converted' => 'Converted',
+        'closed'    => 'Closed',
     ];
 }

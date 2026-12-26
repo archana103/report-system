@@ -12,6 +12,15 @@ class ContactUs extends Model
         'phone',
         'country',
         'company_name',
-        'specific_research_requirement'
+        'specific_research_requirement',
+        'status'
+    ];
+
+    public static array $statuses = [
+        'new'       => 'New',
+        'contacted' => 'Contacted',
+        'qualified' => 'Qualified',
+        'converted' => 'Converted',
+        'closed'    => 'Closed',
     ];
 }

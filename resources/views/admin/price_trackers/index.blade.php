@@ -12,11 +12,7 @@
             <h1 class="text-3xl font-medium bg-clip-text text-transparent bg-gradient-to-r from-indigo-400 to-purple-500">
                 Price Trackers
             </h1>
-            <a href="{{ route('admin.price-trackers.create') }}"
-               class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-semibold rounded-xl transition-all shadow-lg">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Add Tracker
-            </a>
+            <x-admin.add-button :href="route('admin.price-trackers.create')">Add Tracker</x-admin.add-button>
         </div>
 
         @include('admin.price_trackers._alerts')
@@ -96,19 +92,9 @@
                                 </form>
                             </td>
                             <td class="px-5 py-4">
-                                <div class="flex items-center gap-3">
-                                    <a href="{{ route('admin.price-trackers.edit', $tracker) }}"
-                                       class="text-indigo-400 hover:text-indigo-300 text-xs font-medium transition-colors">
-                                        Edit
-                                    </a>
-                                    <form action="{{ route('admin.price-trackers.destroy', $tracker) }}" method="POST"
-                                          onsubmit="return confirm('Delete {{ addslashes($tracker->name) }}? This will remove all price data.')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-rose-400 hover:text-rose-300 text-xs font-medium transition-colors">
-                                            Delete
-                                        </button>
-                                    </form>
+                                <div class="flex items-center gap-2">
+                                    <x-admin.icon-edit :href="route('admin.price-trackers.edit', $tracker)" />
+                                    <x-admin.icon-delete :action="route('admin.price-trackers.destroy', $tracker)" title="Delete price tracker" :message="'Delete ' . $tracker->name . '? This will remove all price data.'" />
                                 </div>
                             </td>
                         </tr>

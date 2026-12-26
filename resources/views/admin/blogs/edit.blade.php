@@ -42,6 +42,13 @@
                 <input name="author_name" type="text" value="{{ old('author_name', $blog->author_name) }}" class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all" />
             </div>
             <div>
+                <label class="block text-sm font-medium text-gray-400 mb-1.5 ml-1">Status <span class="text-rose-500">*</span></label>
+                <select name="status" required class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500/50 focus:border-teal-500/50 transition-all">
+                    <option value="Active" {{ old('status', $blog->status) == 'Active' ? 'selected' : '' }}>Active (visible on website)</option>
+                    <option value="Inactive" {{ old('status', $blog->status) == 'Inactive' ? 'selected' : '' }}>Inactive (hidden / draft)</option>
+                </select>
+            </div>
+            <div>
                 <label class="block text-sm font-medium text-gray-400 mb-1.5 ml-1">Blog Image</label>
                 <input name="image" type="file" accept="image/*" class="w-full bg-gray-800/80 border border-gray-700 rounded-xl px-4 py-2 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500/50 transition-all file:mr-4 file:py-1 file:px-3 file:rounded-md file:border-0 file:bg-gray-700 file:text-gray-200 hover:file:bg-gray-600" />
                 <p class="text-[11px] text-gray-500 mt-1.5 ml-1">Leave empty to keep current image. Allowed formats: JPG, PNG, GIF, SVG</p>

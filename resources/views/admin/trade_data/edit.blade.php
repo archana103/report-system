@@ -15,9 +15,6 @@
             <span class="px-3 py-1 rounded-lg text-xs font-semibold {{ $dataset->is_active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-gray-600/30 text-gray-400' }}">{{ $dataset->is_active ? 'Active' : 'Inactive' }}</span>
         </div>
 
-        @if(session('success'))
-            <div class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 p-4 rounded-xl text-sm">{{ session('success') }}</div>
-        @endif
         @include('admin.price_trackers._alerts')
 
         @include('admin.trade_data._form', ['dataset' => $dataset, 'hsLines' => $hsLines])

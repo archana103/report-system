@@ -85,7 +85,7 @@
 
                 {{-- Master Accordion --}}
                 @php
-                    $isMasterActive = request()->is('admin/category-report') || request()->is('admin/category-list') || request()->is('admin/category-details');
+                    $isMasterActive = request()->is('admin/category-report') || request()->is('admin/category-list') || request()->is('admin/category-details') || request()->is('admin/top-selling-reports') || request()->is('admin/report-methodology');
                 @endphp
                 <div>
                     <button
@@ -109,12 +109,14 @@
                         <a href="{{ url('/admin/category-report') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/category-report') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Report Category</a>
                         <a href="{{ url('/admin/category-list') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/category-list') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Report List</a>
                         <a href="{{ url('/admin/category-details') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/category-details') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Report Details</a>
+                        <a href="{{ url('/admin/top-selling-reports') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/top-selling-reports') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Top Selling Reports</a>
+                        <a href="{{ url('/admin/report-methodology') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/report-methodology') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Report Methodology</a>
                     </div>
                 </div>
 
                 {{-- Report Management Accordion --}}
                 @php
-                    $isReportMgmtActive = request()->is('admin/top-selling-reports') || request()->is('admin/report-methodology') || request()->is('admin/price-trackers*') || request()->is('admin/trade-datasets*') || (request()->is('admin/arena*') && !request()->is('admin/arena-leads*'));
+                    $isReportMgmtActive = request()->is('admin/price-trackers*') || request()->is('admin/trade-datasets*') || (request()->is('admin/arena*') && !request()->is('admin/arena-leads*'));
                 @endphp
                 <div>
                     <button
@@ -123,7 +125,7 @@
                     >
                         <div class="flex items-center gap-3">
                             <svg class="w-5 h-5 text-indigo-300 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                            <span class="font-medium text-white transition-colors">USP</span>
+                            <span class="font-medium text-white transition-colors">Data Products</span>
                         </div>
                         <svg id="reportMgmtIcon" class="w-4 h-4 text-gray-300 group-hover:text-white transition-transform duration-300 transform {{ $isReportMgmtActive ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                     </button>
@@ -135,17 +137,15 @@
                     >
                         <div class="absolute left-6 top-0 bottom-0 w-px bg-gray-700"></div>
 
-                        <a href="{{ url('/admin/top-selling-reports') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/top-selling-reports') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Top Selling Reports</a>
                         <a href="{{ url('/admin/price-trackers') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/price-trackers*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Price Trackers</a>
                         <a href="{{ url('/admin/trade-datasets') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/trade-datasets*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Trade Data</a>
                         <a href="{{ url('/admin/arena') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ (request()->is('admin/arena*') && !request()->is('admin/arena-leads*')) ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Arena</a>
-                        <a href="{{ url('/admin/report-methodology') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/report-methodology') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Report Methodology</a>
                     </div>
                 </div>
 
                 {{-- Blogs Accordion --}}
                 @php
-                    $isBlogsActive = request()->is('admin/blogs') || request()->is('admin/blog-details') || request()->is('admin/blog-requests');
+                    $isBlogsActive = request()->is('admin/blogs') || request()->is('admin/blog-details');
                 @endphp
                 <div>
                     <button
@@ -168,67 +168,6 @@
 
                         <a href="{{ url('/admin/blogs') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/blogs') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Blogs List</a>
                         <a href="{{ url('/admin/blog-details') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/blog-details') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Blog Details</a>
-                        <a href="{{ url('/admin/blog-requests') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/blog-requests') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Blog Requests</a>
-                    </div>
-                </div>
-
-                {{-- Contact Accordion --}}
-                @php
-                    $isContactActive = request()->is('admin/contact-us') || request()->is('admin/request-form') || request()->is('admin/newsletters') || request()->is('admin/price-tracker-leads*') || request()->is('admin/trade-data-leads*') || request()->is('admin/arena-leads*');
-                @endphp
-                <div>
-                    <button
-                        onclick="toggleMenu('contactMenu', 'contactIcon')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 hover:bg-white/5 border group {{ $isContactActive ? 'bg-white/5 border-gray-700' : 'border-transparent hover:border-gray-700' }}"
-                    >
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 text-indigo-300 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                            <span class="font-medium text-white transition-colors">Contact</span>
-                        </div>
-                        <svg id="contactIcon" class="w-4 h-4 text-gray-300 group-hover:text-white transition-transform duration-300 transform {{ $isContactActive ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-
-                    <div
-                        id="contactMenu"
-                        class="mt-3 space-y-1 overflow-hidden relative"
-                        style="display: {{ $isContactActive ? 'block' : 'none' }};"
-                    >
-                        <div class="absolute left-6 top-0 bottom-0 w-px bg-gray-700"></div>
-
-                        <a href="{{ url('/admin/contact-us') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/contact-us') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Contact Us Data</a>
-                        <a href="{{ url('/admin/request-form') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/request-form') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Request Form Data</a>
-                        <a href="{{ url('/admin/newsletters') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/newsletters') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Newsletter Data</a>
-                        <a href="{{ url('/admin/price-tracker-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/price-tracker-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Price Tracker Leads</a>
-                        <a href="{{ url('/admin/trade-data-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/trade-data-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Trade Data Leads</a>
-                        <a href="{{ url('/admin/arena-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/arena-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Arena Leads</a>
-                    </div>
-                </div>
-
-                {{-- Lead Data Accordion --}}
-                @php
-                    $isLeadDataActive = request()->is('admin/pricing-setup') || request()->is('admin/purchases');
-                @endphp
-                <div>
-                    <button
-                        onclick="toggleMenu('leadDataMenu', 'leadDataIcon')"
-                        class="w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 hover:bg-white/5 border group {{ $isLeadDataActive ? 'bg-white/5 border-gray-700' : 'border-transparent hover:border-gray-700' }}"
-                    >
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 text-indigo-300 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                            <span class="font-medium text-white transition-colors">Lead Data</span>
-                        </div>
-                        <svg id="leadDataIcon" class="w-4 h-4 text-gray-300 group-hover:text-white transition-transform duration-300 transform {{ $isLeadDataActive ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                    </button>
-
-                    <div
-                        id="leadDataMenu"
-                        class="mt-3 space-y-1 overflow-hidden relative"
-                        style="display: {{ $isLeadDataActive ? 'block' : 'none' }};"
-                    >
-                        <div class="absolute left-6 top-0 bottom-0 w-px bg-gray-700"></div>
-
-                        <a href="{{ url('/admin/pricing-setup') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/pricing-setup') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Global Pricing</a>
-                        <a href="{{ url('/admin/purchases') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/purchases') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Purchases</a>
                     </div>
                 </div>
 
@@ -288,7 +227,67 @@
                     </div>
                 </div>
 
+                {{-- Contact Accordion --}}
+                @php
+                    $isContactActive = request()->is('admin/contact-us') || request()->is('admin/request-form') || request()->is('admin/blog-requests') || request()->is('admin/newsletters') || request()->is('admin/price-tracker-leads*') || request()->is('admin/trade-data-leads*') || request()->is('admin/arena-leads*');
+                @endphp
+                <div>
+                    <button
+                        onclick="toggleMenu('contactMenu', 'contactIcon')"
+                        class="w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 hover:bg-white/5 border group {{ $isContactActive ? 'bg-white/5 border-gray-700' : 'border-transparent hover:border-gray-700' }}"
+                    >
+                        <div class="flex items-center gap-3 min-w-0">
+                            <svg class="w-5 h-5 shrink-0 text-indigo-300 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            <span class="font-medium text-white transition-colors whitespace-nowrap">Leads &amp; Enquiries</span>
+                            @if($newLeadsTotal > 0)<span class="ml-1 shrink-0 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeadsTotal }}</span>@endif
+                        </div>
+                        <svg id="contactIcon" class="w-4 h-4 text-gray-300 group-hover:text-white transition-transform duration-300 transform {{ $isContactActive ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
 
+                    <div
+                        id="contactMenu"
+                        class="mt-3 space-y-1 overflow-hidden relative"
+                        style="display: {{ $isContactActive ? 'block' : 'none' }};"
+                    >
+                        <div class="absolute left-6 top-0 bottom-0 w-px bg-gray-700"></div>
+
+                        <a href="{{ url('/admin/contact-us') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/contact-us') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Contact Us Data @if(($newLeads['contact'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['contact'] }}</span>@endif</a>
+                        <a href="{{ url('/admin/request-form') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/request-form') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Request Form Data @if(($newLeads['request'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['request'] }}</span>@endif</a>
+                        <a href="{{ url('/admin/blog-requests') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/blog-requests') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Blog Requests @if(($newLeads['blog'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['blog'] }}</span>@endif</a>
+                        <a href="{{ url('/admin/newsletters') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/newsletters') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Newsletter Data</a>
+                        <a href="{{ url('/admin/price-tracker-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/price-tracker-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Price Tracker Leads @if(($newLeads['price'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['price'] }}</span>@endif</a>
+                        <a href="{{ url('/admin/trade-data-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/trade-data-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Trade Data Leads @if(($newLeads['trade'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['trade'] }}</span>@endif</a>
+                        <a href="{{ url('/admin/arena-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/arena-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Arena Leads @if(($newLeads['arena'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['arena'] }}</span>@endif</a>
+                    </div>
+                </div>
+
+                {{-- Lead Data Accordion --}}
+                @php
+                    $isLeadDataActive = request()->is('admin/pricing-setup') || request()->is('admin/purchases');
+                @endphp
+                <div>
+                    <button
+                        onclick="toggleMenu('leadDataMenu', 'leadDataIcon')"
+                        class="w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 hover:bg-white/5 border group {{ $isLeadDataActive ? 'bg-white/5 border-gray-700' : 'border-transparent hover:border-gray-700' }}"
+                    >
+                        <div class="flex items-center gap-3">
+                            <svg class="w-5 h-5 text-indigo-300 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            <span class="font-medium text-white transition-colors">Sales &amp; Pricing</span>
+                        </div>
+                        <svg id="leadDataIcon" class="w-4 h-4 text-gray-300 group-hover:text-white transition-transform duration-300 transform {{ $isLeadDataActive ? 'rotate-180' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+
+                    <div
+                        id="leadDataMenu"
+                        class="mt-3 space-y-1 overflow-hidden relative"
+                        style="display: {{ $isLeadDataActive ? 'block' : 'none' }};"
+                    >
+                        <div class="absolute left-6 top-0 bottom-0 w-px bg-gray-700"></div>
+
+                        <a href="{{ url('/admin/pricing-setup') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/pricing-setup') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Global Pricing</a>
+                        <a href="{{ url('/admin/purchases') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/purchases') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Purchases</a>
+                    </div>
+                </div>
 
                 {{-- SEO Accordion --}}
                 @php
@@ -325,7 +324,7 @@
                     </div>
                     <div>
                         <p class="text-sm font-medium">{{ auth()->user()->name ?? 'Administrator' }}</p>
-                        <p class="text-xs text-gray-500">View Profile</p>
+                        <a href="{{ url('/admin/profile') }}" class="text-xs text-gray-500 hover:text-gray-300">View Profile</a>
                     </div>
                 </div>
             </div>
@@ -369,13 +368,12 @@
                             </div>
                         </div>
 
-                        <div class="flex justify-between items-center border-t border-gray-800 pt-3">
-                            <a 
-                                href="{{ url('/admin/change-password') }}" 
-                                class="px-4 py-2 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-lg shadow-indigo-500/20 transition-all focus:outline-none"
-                            >
-                                Change Password
-                            </a>
+                        <div class="flex flex-col gap-1 border-t border-gray-800 pt-3">
+                        <a href="{{ url('/admin/profile') }}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-gray-300 hover:text-white hover:bg-white/5 transition-colors {{ request()->is('admin/profile') ? 'bg-white/5 text-white' : '' }}">Profile &amp; Security</a>
+                        <a href="{{ url('/admin/login-sessions') }}" class="flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-gray-300 hover:text-white hover:bg-white/5 transition-colors {{ request()->is('admin/login-sessions') ? 'bg-white/5 text-white' : '' }}">Login Sessions</a>
+                        </div>
+
+                        <div class="flex justify-end items-center border-t border-gray-800 pt-3">
                             <form action="{{ url('/admin/logout') }}" method="POST" class="inline">
                                 @csrf
                                 <button 
@@ -477,6 +475,51 @@
         });
     </script>
     
+    {{-- Shared confirmation dialog: any <form data-confirm="message"> asks before submitting --}}
+    <div id="confirmDialog" class="hidden fixed inset-0 z-[200] flex items-center justify-center p-4 bg-gray-900/80 backdrop-blur-sm" style="opacity:0; transition: opacity .2s;">
+        <div id="confirmPanel" class="bg-gray-800 border border-gray-700 rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden transform scale-95 transition-all duration-200">
+            <div class="p-6">
+                <div class="flex items-center justify-center w-12 h-12 mx-auto bg-rose-500/10 rounded-full mb-4">
+                    <svg class="h-6 w-6 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <h3 id="confirmTitle" class="text-lg font-medium text-gray-200 text-center mb-2">Are you sure?</h3>
+                <p id="confirmMessage" class="text-sm text-gray-400 text-center"></p>
+            </div>
+            <div class="flex border-t border-gray-700">
+                <button type="button" id="confirmCancel" class="flex-1 px-4 py-3 text-sm font-medium text-gray-400 hover:text-gray-200 hover:bg-gray-700/50 transition-colors border-r border-gray-700 outline-none">Cancel</button>
+                <button type="button" id="confirmOk" class="flex-1 px-4 py-3 text-sm font-medium text-rose-500 hover:bg-rose-500/10 transition-colors outline-none">Delete</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const dlg = document.getElementById('confirmDialog'), panel = document.getElementById('confirmPanel');
+            let pending = null;
+            function close() {
+                dlg.style.opacity = '0'; panel.classList.replace('scale-100', 'scale-95');
+                setTimeout(() => dlg.classList.add('hidden'), 200); pending = null;
+            }
+            document.addEventListener('submit', function (e) {
+                const f = e.target;
+                if (!f.matches || !f.matches('form[data-confirm]') || f.dataset.confirmed) return;
+                e.preventDefault();
+                pending = f;
+                document.getElementById('confirmTitle').textContent = f.dataset.confirmTitle || 'Are you sure?';
+                document.getElementById('confirmMessage').textContent = f.dataset.confirm;
+                document.getElementById('confirmOk').textContent = f.dataset.confirmLabel || 'Delete';
+                dlg.classList.remove('hidden'); void dlg.offsetWidth;
+                dlg.style.opacity = '1'; panel.classList.replace('scale-95', 'scale-100');
+            });
+            document.getElementById('confirmCancel').addEventListener('click', close);
+            dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && pending) close(); });
+            document.getElementById('confirmOk').addEventListener('click', function () {
+                if (!pending) return;
+                const f = pending; f.dataset.confirmed = '1'; close(); f.submit();
+            });
+        })();
+    </script>
+
     @yield('scripts')
 </body>
 </html>

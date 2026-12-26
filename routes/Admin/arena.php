@@ -22,6 +22,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // "Request full data" leads from the public Arena pages
     Route::get('/arena-leads',             [ArenaController::class, 'leads'])->name('arena-leads.index');
+    Route::post('/arena-leads/bulk-delete', [ArenaController::class, 'bulkDestroyLeads'])->name('arena-leads.bulk_delete');
+    Route::post('/arena-leads/bulk-status', [ArenaController::class, 'bulkStatusLeads'])->name('arena-leads.bulk_status');
     Route::get('/arena-leads/export',      [ArenaController::class, 'exportLeads'])->name('arena-leads.export');
     Route::put('/arena-leads/{lead}',      [ArenaController::class, 'updateLead'])->whereNumber('lead')->name('arena-leads.update');
     Route::delete('/arena-leads/{lead}',   [ArenaController::class, 'destroyLead'])->whereNumber('lead')->name('arena-leads.destroy');

@@ -20,6 +20,8 @@ use Illuminate\Validation\Rule;
  */
 class ArenaController extends Controller
 {
+    use \App\Http\Controllers\Admin\Concerns\ManagesEnquiries;
+
     public function __construct(protected ArenaImportService $importer)
     {
     }
@@ -289,6 +291,12 @@ class ArenaController extends Controller
     protected function leadsQuery(Request $request)
     {
         $q = ArenaLead::with('market:id,name,slug')->latest();
+        if ($from = $request->input('from')) {
+            $q->whereDate('created_at', '>=', $from);
+        }
+        if ($to = $request->input('to')) {
+            $q->whereDate('created_at', '<=', $to);
+        }
         if ($status = $request->input('status')) {
             $q->where('status', $status);
         }
@@ -354,5 +362,15 @@ class ArenaController extends Controller
         $lead->delete();
 
         return back()->with('success', 'Lead deleted.');
+    }
+
+    public function bulkDestroyLeads(Request $request)
+    {
+        return $this->bulkDelete(\App\Models\ArenaLead::class, $request);
+    }
+
+    public function bulkStatusLeads(Request $request)
+    {
+        return $this->bulkChangeStatus(\App\Models\ArenaLead::class, $request);
     }
 }

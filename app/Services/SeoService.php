@@ -127,6 +127,7 @@ class SeoService
     public function getBlogSeo(string $slug, Request $request): array
     {
         $blog = Blog::with('blogDetail')
+            ->where('status', 'Active')
             ->where('url', $slug)
             ->first();
 

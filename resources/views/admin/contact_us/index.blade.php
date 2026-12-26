@@ -13,22 +13,18 @@
             <p class="text-gray-400 text-sm mt-1">Manage and view messages submitted from the Contact Us page.</p>
         </div>
 
-        <!-- Search Form -->
-        <div class="w-full md:max-w-sm">
-            <form method="GET" action="{{ route('admin.contact_us.index') }}" class="relative w-full">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search submissions..." class="w-full bg-gray-900/50 border border-gray-700 text-white pl-4 pr-10 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 transition-colors shadow-inner">
-                <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </button>
-            </form>
         </div>
-    </div>
+
+    <x-admin.toolbar :action="route('admin.contact_us.index')" placeholder="Search name, email, company…" />
+
+    <x-admin.bulk-bar :delete="route('admin.contact_us.bulk_delete')" noun="enquiries" />
 
     <!-- Data Table -->
     <div class="overflow-x-auto bg-gray-900/50 rounded-2xl border border-gray-800 shadow-inner relative z-10">
         <table class="w-full text-left text-sm text-gray-400">
             <thead class="text-xs text-gray-500 uppercase bg-gray-800/50 border-b border-gray-700">
                 <tr>
+                    <th class="px-4 py-4 w-10"><input type="checkbox" class="bulk-all rounded border-gray-600 bg-gray-800 text-indigo-500 focus:ring-indigo-500 cursor-pointer" aria-label="Select all"></th>
                     <th scope="col" class="px-6 py-4 font-medium">Full Name</th>
                     <th scope="col" class="px-6 py-4 font-medium">Business EmailId</th>
                     <th scope="col" class="px-6 py-4 font-medium">Contact No.</th>
@@ -42,6 +38,7 @@
             <tbody>
                 @forelse ($contacts as $contact)
                 <tr class="border-b border-gray-800 last:border-0 hover:bg-gray-800/20 transition-colors">
+                    <td class="px-4 py-4"><input type="checkbox" name="ids[]" value="{{ $contact->id }}" form="bulkForm" class="bulk-check rounded border-gray-600 bg-gray-800 text-indigo-500 focus:ring-indigo-500 cursor-pointer" aria-label="Select row"></td>
                     <td class="px-6 py-4 font-medium text-gray-200 whitespace-nowrap">{{ $contact->full_name ?? '—' }}</td>
                     <td class="px-6 py-4">{{ $contact->email ?? '—' }}</td>
                     <td class="px-6 py-4 whitespace-nowrap">{{ $contact->phone ?? '—' }}</td>
@@ -54,17 +51,18 @@
                     </td>
                     <td class="px-6 py-4 whitespace-nowrap">{{ $contact->created_at->format('M d, Y, h:i A') }}</td>
                     <td class="px-6 py-4 text-right">
-                        <div class="flex items-center justify-end">
+                        <div class="flex items-center justify-end gap-2">
                             <button type="button" class="text-sky-400 hover:text-sky-300 transition-colors bg-sky-500/10 hover:bg-sky-500/20 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2" title="View Details" onclick="viewContact({{ json_encode($contact) }})">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                                 Read
                             </button>
+                            <x-admin.icon-delete :action="route('admin.contact_us.destroy', $contact->id)" title="Delete submission" :message="'Delete the enquiry from ' . ($contact->full_name ?? 'this contact') . '? This cannot be undone.'" />
                         </div>
                     </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="px-6 py-8 text-center text-gray-500">No contact submissions found.</td>
+                    <td colspan="9" class="px-6 py-8 text-center text-gray-500">No contact submissions found.</td>
                 </tr>
                 @endforelse
             </tbody>

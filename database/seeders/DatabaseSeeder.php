@@ -13,14 +13,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::firstOrNew(['email' => 'admin@example.com']);
+        // Admin account: never seed a known password. Set ADMIN_SEED_EMAIL / ADMIN_SEED_PASSWORD in .env,
+        // otherwise a random password is generated and printed once.
+        $adminEmail = env('ADMIN_SEED_EMAIL', 'admin@example.com');
+        $adminPassword = env('ADMIN_SEED_PASSWORD') ?: \Illuminate\Support\Str::password(20);
+        $user = User::firstOrNew(['email' => $adminEmail]);
         $user->name = 'Admin';
-        $user->password = \Illuminate\Support\Facades\Hash::make('admin123');
+        $user->password = \Illuminate\Support\Facades\Hash::make($adminPassword);
         $user->role = 'admin';
         $user->save();
 
-        $this->command->info('Admin email: admin@example.com');
-        $this->command->info('Admin password: admin123');
+        $this->command->info('Admin email: ' . $adminEmail);
+        if (!env('ADMIN_SEED_PASSWORD')) {
+            $this->command->warn('Generated admin password (shown once): ' . $adminPassword);
+        }
 
         // Seed 15 Dummy Blogs
         $dummyImages = [

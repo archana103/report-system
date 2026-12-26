@@ -16,6 +16,8 @@ use Illuminate\Validation\Rule;
  */
 class TradeDataController extends Controller
 {
+    use \App\Http\Controllers\Admin\Concerns\ManagesEnquiries;
+
     /** Max size of one sheet's CSV text sent by the browser (characters). */
     public const MAX_SHEET_CHARS = 30_000_000;
 
@@ -168,6 +170,12 @@ class TradeDataController extends Controller
     protected function leadsQuery(Request $request)
     {
         $q = TradeDataLead::with('dataset:id,title,slug')->latest();
+        if ($from = $request->input('from')) {
+            $q->whereDate('created_at', '>=', $from);
+        }
+        if ($to = $request->input('to')) {
+            $q->whereDate('created_at', '<=', $to);
+        }
         if ($status = $request->input('status')) {
             $q->where('status', $status);
         }
@@ -330,5 +338,15 @@ class TradeDataController extends Controller
     {
         return sprintf('Data uploaded: %s monthly rows, %s partner rows, %s shipments.',
             number_format($import->monthly_rows), number_format($import->partner_rows), number_format($import->shipment_rows));
+    }
+
+    public function bulkDestroyLeads(Request $request)
+    {
+        return $this->bulkDelete(\App\Models\TradeDataLead::class, $request);
+    }
+
+    public function bulkStatusLeads(Request $request)
+    {
+        return $this->bulkChangeStatus(\App\Models\TradeDataLead::class, $request);
     }
 }
