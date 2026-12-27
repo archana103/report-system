@@ -29,6 +29,8 @@
         @csrf
         @method('PUT')
 
+        @include('admin.partials.word-import', ['profile' => 'blog-detail', 'slugType' => 'blog', 'saveLabel' => 'Update Detail', 'recordId' => $detail->blog_id, 'currentSlug' => optional($detail->blog)->url, 'coverImage' => optional($detail->blog)->image])
+
         <!-- Basic Info (NO Parent Blog dropdown in Edit Mode as per Vue Component) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-gray-900/40 rounded-3xl border border-gray-800 shadow-2xl backdrop-blur-sm">
             <!-- Hidden Parent Blog to satisfy validation if required -->

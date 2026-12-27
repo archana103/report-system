@@ -29,6 +29,8 @@
     <form method="POST" action="{{ route('admin.press_releases.store') }}" enctype="multipart/form-data" class="space-y-8 pb-12">
         @csrf
 
+        @include('admin.partials.word-import', ['profile' => 'press-create', 'slugType' => 'press', 'saveLabel' => 'Save Press Release'])
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-gray-900/40 rounded-3xl border border-gray-800 shadow-2xl backdrop-blur-sm animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div class="col-span-1 md:col-span-2">
                 <label class="block text-sm font-semibold text-gray-300 mb-3 ml-1">Title <span class="text-rose-500">*</span></label>

@@ -24,6 +24,8 @@
 
     <form method="POST" action="{{ route('admin.report_details.store') }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
+
+        @include('admin.partials.word-import', ['profile' => 'report', 'slugType' => 'report', 'saveLabel' => 'Add Report Detail', 'reportSelect' => true])
         
         <!-- Row 1: Select Report & Title -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

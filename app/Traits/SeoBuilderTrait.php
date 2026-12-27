@@ -31,6 +31,10 @@ trait SeoBuilderTrait
             'canonical' => $this->cleanUrl(Arr::get($data, 'canonical')) ?: $request->url(),
             'raw_head' => implode("\n    ", array_filter([
                 $this->renderSchemaTags(Arr::get($data, 'schemas', [])),
+                // Open Graph, Twitter card and hreflang tags entered in admin (only clean <meta>/<link> tags are printed)
+                $this->renderRawTags(Arr::get($data, 'open_graph', []), 'meta'),
+                $this->renderRawTags(Arr::get($data, 'twitter', []), 'meta'),
+                $this->renderRawTags(Arr::get($data, 'hreflang', []), 'link'),
                 Arr::get($data, 'raw_tags', ''),
             ])),
             'report' => Arr::get($data, 'report', null),
@@ -307,7 +311,8 @@ trait SeoBuilderTrait
                 continue;
             }
 
-            $value = trim($match[2], " \t\n\r\0\x0B\"'");
+            // decode first so values already written as &amp; are not encoded twice
+            $value = html_entity_decode(trim($match[2], " \t\n\r\0\x0B\"'"), ENT_QUOTES | ENT_HTML5, 'UTF-8');
             if ($name === 'href' && !$this->cleanUrl($value)) {
                 continue;
             }

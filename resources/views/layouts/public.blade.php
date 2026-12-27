@@ -16,7 +16,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="alternate" hreflang="en" href="{{ request()->url() }}" />
+    @unless(str_contains($seo['raw_head'] ?? '', 'hreflang="en"'))
+        <link rel="alternate" hreflang="en" href="{{ request()->url() }}" />
+    @endunless
 
     <title>{{ $seo['title'] ?? 'Research Report System' }}</title>
 

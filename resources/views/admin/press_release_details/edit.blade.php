@@ -29,6 +29,8 @@
         @csrf
         @method('PUT')
 
+        @include('admin.partials.word-import', ['profile' => 'press-detail', 'slugType' => 'press', 'saveLabel' => 'Update Detail', 'recordId' => $detail->press_release_id, 'currentSlug' => optional($detail->pressRelease)->url, 'coverImage' => optional($detail->pressRelease)->main_image])
+
         <!-- Main Content & Basic SEO -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-gray-900/40 rounded-3xl border border-gray-800 shadow-2xl backdrop-blur-sm">
             <input type="hidden" name="press_release_id" value="{{ $detail->press_release_id }}">

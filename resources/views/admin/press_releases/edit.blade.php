@@ -30,6 +30,8 @@
         @csrf
         @method('PUT')
 
+        @include('admin.partials.word-import', ['profile' => 'press', 'slugType' => 'press', 'saveLabel' => 'Update Press Release', 'recordId' => $pressRelease->id, 'coverImage' => $pressRelease->main_image])
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-8 bg-gray-900/40 rounded-3xl border border-gray-800 shadow-2xl backdrop-blur-sm">
             <div class="col-span-1 md:col-span-2">
                 <label class="block text-sm font-semibold text-gray-300 mb-3 ml-1">Title <span class="text-rose-500">*</span></label>

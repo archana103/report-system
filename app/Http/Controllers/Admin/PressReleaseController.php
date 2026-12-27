@@ -56,9 +56,13 @@ class PressReleaseController extends Controller
 
         $pressRelease = PressRelease::create($data);
         
-        \App\Models\PressReleaseDetail::create([
-            'press_release_id' => $pressRelease->id
-        ]);
+        // Details row, with the content and SEO fields from a Word import when sent
+        $imported = collect($request->input('detail', []))
+            ->only(array_diff((new \App\Models\PressReleaseDetail)->getFillable(), ['press_release_id']))
+            ->all();
+        \App\Models\PressReleaseDetail::create(array_merge($imported, [
+            'press_release_id' => $pressRelease->id,
+        ]));
 
         return redirect()->route('admin.press_releases.index')->with('success', 'Press release created successfully');
     }

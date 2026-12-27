@@ -57,11 +57,14 @@ class BlogController extends Controller
 
         $blog = Blog::create($data);
 
-        // Auto-create associated blog detail
-        \App\Models\BlogDetail::create([
+        // Auto-create associated blog detail, with the content and SEO fields from a Word import when sent
+        $imported = collect($request->input('detail', []))
+            ->only(array_diff((new \App\Models\BlogDetail)->getFillable(), ['blog_id']))
+            ->all();
+        \App\Models\BlogDetail::create(array_merge($imported, [
             'blog_id' => $blog->id,
-            'title' => $blog->title,
-        ]);
+            'title' => ($imported['title'] ?? null) ?: $blog->title,
+        ]));
 
         return redirect()->route('admin.blogs.index')->with('success', 'Blog added successfully!');
     }

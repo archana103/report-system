@@ -25,6 +25,8 @@
     <form method="POST" action="{{ route('admin.report_details.update', $detail->id) }}" enctype="multipart/form-data" class="space-y-8" id="reportDetailsForm">
         @csrf
         @method('PUT')
+
+        @include('admin.partials.word-import', ['profile' => 'report', 'slugType' => 'report', 'saveLabel' => 'Update Details', 'recordId' => $detail->id, 'coverImage' => $detail->image])
         
         <!-- General Information -->
         <div class="space-y-6">
