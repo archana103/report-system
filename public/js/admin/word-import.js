@@ -77,6 +77,7 @@
     if (comma > max * 0.6) return part.slice(0, comma) + '.';
     return part.slice(0, part.lastIndexOf(' ')).replace(/[,;:\-–]+$/, '') + '.';
   };
+  var bare = function (s) { return String(s || '').replace(/^\s*((\d+(\.\d+)*)\.?|[A-Z]\.|[IVXLC]+\.)\s+/, ''); };
   var allOf = function (p, sel) { var t = txt(p), s = [].slice.call(p.querySelectorAll(sel)).map(txt).join(''); return t && s.length >= t.length - 2; };
   var status = function (msg, kind) {
     var el = $('wiStatus');
@@ -183,13 +184,21 @@
     // FAQ and table of contents sections
     var rest = nodes.filter(function (n) { return !used.has(n); });
     var faqStart = -1, faqEnd = rest.length, tocStart = -1, tocEnd = -1;
+    var tocLine = function (n) { return n && n.tagName === 'P' && /\t\s*\d+\s*$/.test(n.textContent); };
+    var tocLines = false;
     rest.forEach(function (n, x) {
-      var t = txt(n);
+      var t = bare(txt(n));
       if (isHead(n) && faqStart < 0 && /^(frequently asked questions|faqs?)\b/i.test(t)) faqStart = x;
       else if (faqStart >= 0 && x > faqStart && faqEnd === rest.length && isHead(n) && !/\?\s*$/.test(t)) faqEnd = x;
-      if (isHead(n) && tocStart < 0 && /^table of contents?\b/i.test(t)) {
+      if (tocStart < 0 && /^(table of )?contents?$/i.test(t.replace(/[:.]$/, '')) && (isHead(n) || (n.tagName === 'P' && txt(n).length < 25))) {
         tocStart = x;
-        for (tocEnd = x + 1; tocEnd < rest.length && !(isHead(rest[tocEnd]) && level(rest[tocEnd]) <= level(n)); tocEnd++);
+        if (tocLine(rest[x + 1])) {
+          // a Word contents list: lines ending in a tab and a page number
+          for (tocEnd = x + 1; tocEnd < rest.length && tocLine(rest[tocEnd]); tocEnd++);
+          tocLines = true;
+        } else {
+          for (tocEnd = x + 1; tocEnd < rest.length && !(isHead(rest[tocEnd]) && level(rest[tocEnd]) <= level(n)); tocEnd++);
+        }
       }
     });
     // FAQs: questions as bold lines, headings, numbered/bulleted list items or "Q:" lines, each ending in "?"
@@ -203,6 +212,10 @@
       var qMark = /^(q(uestion)?\s*\d*\s*[.:)\-–]|\d+\s*[.)])\s*/i, aMark = /^(a(ns(wer)?)?\s*\d*\s*[.:)\-–])\s*/i;
       units.forEach(function (u) {
         var n = u.el, t = txt(n), s = n.querySelector('strong, b');
+        var lead = s && n.firstElementChild === s && t.indexOf(txt(s)) === 0 ? txt(s) : '';
+        if (lead && /\?\s*$/.test(lead) && t.length > lead.length + 2) {
+          cur = { question: lead.replace(qMark, '').trim(), answer: t.slice(lead.length).replace(aMark, '').trim() }; faqs.push(cur); return;
+        }
         var looksQ = isHead(n) || u.li || qMark.test(t) || (s && txt(s).length >= t.length - 2);
         if (looksQ && /\?\s*$/.test(t) && !aMark.test(t)) { cur = { question: t.replace(qMark, '').trim(), answer: '' }; faqs.push(cur); }
         else if (cur && t) cur.answer = (cur.answer ? cur.answer + ' ' : '') + t.replace(aMark, '').trim();
@@ -225,7 +238,14 @@
 
     // table of contents: the document's own, or one built from its headings
     var tocHtml = '', tocMade = false;
-    if (tocStart >= 0) {
+    if (tocStart >= 0 && tocLines) {
+      var fake = rest.slice(tocStart + 1, tocEnd).map(function (n) {
+        var line = n.textContent.replace(/\t\s*\d+\s*$/, '').trim(), num = (line.match(/^(\d+(\.\d+)*)\.?\s/) || [])[1] || '';
+        var h = doc.createElement('h' + Math.min(6, 2 + (num ? num.split('.').length - 1 : 0)));
+        h.textContent = bare(line); return h;
+      });
+      tocHtml = tocFromHeads(fake);
+    } else if (tocStart >= 0) {
       var t2 = doc.createElement('div');
       rest.slice(tocStart + 1, tocEnd).forEach(function (n) { t2.appendChild(n.cloneNode(true)); });
       tocHtml = t2.innerHTML;
@@ -257,6 +277,12 @@
 
   // tables, figure alt text and image sizes
   function tidy(wrap, title) {
+    if (wrap.querySelector('h1')) {
+      [].slice.call(wrap.querySelectorAll('h1, h2, h3, h4, h5')).forEach(function (h) {
+        var n = wrap.ownerDocument.createElement('h' + (level(h) + 1));
+        n.innerHTML = h.innerHTML; h.replaceWith(n);
+      });
+    }
     wrap.querySelectorAll('td > p:only-child, th > p:only-child').forEach(function (p) { p.replaceWith.apply(p, p.childNodes); });
     wrap.querySelectorAll('table').forEach(function (tb) { tb.setAttribute('border', '1'); tb.style.borderCollapse = 'collapse'; tb.style.width = '100%'; });
     wrap.querySelectorAll('img').forEach(function (img, n) {
@@ -351,7 +377,7 @@
   // how each value is described in the review table
   function describe(src, v, it) {
     if (src === 'body') return it.sections + ' sections, ' + it.images + ' figures, ' + it.tables + ' tables';
-    if (src === 'toc') return it.tocMade ? 'Built from the document\'s headings — edit to match the full report' : 'Taken from the document';
+    if (src === 'toc') return it.tocMade ? 'Built from the document\'s headings — edit to match the full report' : 'Taken from the document\'s contents list';
     if (src === 'faqs') return v.length + ' questions';
     if (src === 'metaTitle' || src === 'metaDescription') return v + '  (' + v.length + ' characters' + (it.meta[src === 'metaTitle' ? 'seoTitle' : 'metaDescription'] ? ', from the document' : '') + ')';
     if (src === 'hreflang') return 'en and x-default → ' + SEO.url;
