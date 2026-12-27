@@ -29,9 +29,9 @@
   var PRESS_DETAIL = [['page_main_title', 'title'], ['breadcrumb_title', 'title'], ['slug_url', 'slug'], ['content', 'body']].concat(SEO_FIELDS);
   var PROFILES = {
     report: {
-      prefix: '/reports/', subtitleInBody: false, faqField: true, toc: true, genTitle: 'report',
+      prefix: '/reports/', subtitleInBody: false, faqField: true, toc: true, genTitle: 'report', dataset: true,
       fields: [['title', 'title'], ['page_main_title', 'title'], ['breadcrumb_title', 'crumb'], ['detail_description', 'subtitle'],
-        ['description', 'body'], ['table_of_contents', 'toc'], ['faqs', 'faqs'], ['slug_url', 'slug']].concat(SEO_FIELDS)
+        ['description', 'body'], ['table_of_contents', 'toc'], ['faqs', 'faqs'], ['slug_url', 'slug']].concat(SEO_FIELDS, [['schema_tag_2', 'datasetSchema']])
     },
     // blog list record (title, url, short description); on the Add page the details travel along as detail[...]
     blog: { prefix: '/blog/', subtitleInBody: true, faqField: true, fields: [['title', 'title'], ['url', 'slug'], ['description', 'summary']] },
@@ -46,7 +46,7 @@
     description: 'Content', content: 'Content', table_of_contents: 'Table of contents', faqs: 'FAQs', slug_url: 'Slug URL', url: 'URL slug',
     meta_title: 'Meta title', meta_description: 'Meta description', meta_keywords: 'Meta keywords', canonical_tag: 'Canonical URL',
     meta_robots: 'Meta robots', hreflang_tags: 'Hreflang tags', open_graph_tags: 'Open Graph tags', twitter_card_tags: 'Twitter card tags',
-    schema_tag: 'Schema tag (FAQ schema)'
+    schema_tag: 'Schema tag (FAQ schema)', schema_tag_2: 'Schema tag 2 (Dataset schema)'
   };
   var PROFILE = PROFILES[C.profile] || PROFILES.report;
   if (C.profile === 'report') LABELS.title = 'Report title (page H1)';
@@ -192,14 +192,20 @@
         for (tocEnd = x + 1; tocEnd < rest.length && !(isHead(rest[tocEnd]) && level(rest[tocEnd]) <= level(n)); tocEnd++);
       }
     });
+    // FAQs: questions as bold lines, headings, numbered/bulleted list items or "Q:" lines, each ending in "?"
     var faqs = [];
     if (faqStart >= 0) {
-      var cur = null;
+      var cur = null, units = [];
       rest.slice(faqStart + 1, faqEnd).forEach(function (n) {
-        var t = txt(n), s = n.querySelector('strong, b');
-        var isQ = (isHead(n) || (s && txt(s).length >= t.length - 2)) && /\?\s*$/.test(t);
-        if (isQ) { cur = { question: t, answer: '' }; faqs.push(cur); }
-        else if (cur && t) cur.answer = (cur.answer ? cur.answer + ' ' : '') + t;
+        if (/^(UL|OL)$/.test(n.tagName)) [].slice.call(n.children).forEach(function (li) { units.push({ el: li, li: true }); });
+        else units.push({ el: n, li: false });
+      });
+      var qMark = /^(q(uestion)?\s*\d*\s*[.:)\-–]|\d+\s*[.)])\s*/i, aMark = /^(a(ns(wer)?)?\s*\d*\s*[.:)\-–])\s*/i;
+      units.forEach(function (u) {
+        var n = u.el, t = txt(n), s = n.querySelector('strong, b');
+        var looksQ = isHead(n) || u.li || qMark.test(t) || (s && txt(s).length >= t.length - 2);
+        if (looksQ && /\?\s*$/.test(t) && !aMark.test(t)) { cur = { question: t.replace(qMark, '').trim(), answer: '' }; faqs.push(cur); }
+        else if (cur && t) cur.answer = (cur.answer ? cur.answer + ' ' : '') + t.replace(aMark, '').trim();
       });
       faqs = faqs.filter(function (f) { return f.answer; });
     }
@@ -316,11 +322,30 @@
       tw: ['<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:title" content="' + a(metaTitle) + '">',
         '<meta name="twitter:description" content="' + a(desc) + '">', image ? '<meta name="twitter:image" content="' + a(image) + '">' : '',
         '<meta name="twitter:image:alt" content="' + a(it.title) + '">', ''],
+      datasetSchema: PROFILE.dataset ? '<script type="application/ld+json">\n' + JSON.stringify(dataset(it, url, keywords, desc), null, 2) + '\n</script>' : '',
       faqSchema: it.faqs.length ? '<script type="application/ld+json">\n' + JSON.stringify({
         '@context': 'https://schema.org', '@type': 'FAQPage',
         mainEntity: it.faqs.map(function (q) { return { '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } }; })
       }, null, 2) + '\n</script>' : ''
     };
+  }
+
+  // schema.org Dataset for a report: what the market data covers (the page also gets Product and Breadcrumb schema automatically)
+  function dataset(it, url, keywords, desc) {
+    var site = (C.siteUrl || location.origin).replace(/\/$/, '');
+    var d = {
+      '@context': 'https://schema.org', '@type': 'Dataset',
+      name: it.title + (it.period ? ' Data ' + it.period : ' Data'),
+      description: desc || it.subtitle || it.title,
+      url: url,
+      keywords: keywords.split(/\s*,\s*/).filter(Boolean).slice(0, 10),
+      creator: { '@type': 'Organization', name: 'Epignosis Insights', url: site },
+      publisher: { '@type': 'Organization', name: 'Epignosis Insights', url: site },
+      isAccessibleForFree: false,
+      inLanguage: 'en'
+    };
+    if (it.period) d.temporalCoverage = it.period.replace('-', '/');
+    return d;
   }
 
   // how each value is described in the review table
@@ -333,6 +358,7 @@
     if (src === 'og') return 'title, description, url, type, site name' + (SEO.image ? ', image' : '');
     if (src === 'tw') return 'summary_large_image card, title, description' + (SEO.image ? ', image' : '') + ', image alt';
     if (src === 'faqSchema') return 'FAQPage schema with ' + it.faqs.length + ' questions';
+    if (src === 'datasetSchema') return 'Dataset schema: ' + it.title + (it.period ? ', ' + it.period : '') + ', keywords, publisher';
     if (src === 'slug' && it.meta.slug) return v + '  (from the document)';
     if (src === 'keywords' && (it.meta.focus || it.meta.secondary)) return v + '  (from the document)';
     return String(v);
@@ -437,6 +463,8 @@
       '<div class="mt-5 grid grid-cols-2 md:grid-cols-5 gap-3">' + stats.map(function (s) {
         return '<div class="bg-gray-900/60 border border-gray-700 rounded-xl px-4 py-3"><div class="text-xs text-gray-500">' + s[0] + '</div><div class="text-lg font-semibold text-white">' + esc(s[1]) + '</div></div>';
       }).join('') + '</div>' +
+      (!it.faqs.length && PROFILE.fields.some(function (f) { return f[1] === 'faqSchema'; })
+        ? '<p class="text-sm mt-3 text-gray-400">No FAQ section found, so no FAQ schema was made. Add a heading "Frequently Asked Questions" with questions ending in "?" to get one.</p>' : '') +
       '<div id="wiSlugNote" class="text-sm mt-3"></div>' +
       '<div class="overflow-x-auto mt-4"><table class="w-full text-sm"><thead><tr class="text-left text-xs text-gray-500"><th class="pb-2 pr-3"><input type="checkbox" id="wiAll" class="accent-blue-500 w-4 h-4" aria-label="Select all"></th><th class="pb-2 pr-4">Field</th><th class="pb-2 pr-4">Value from the document</th><th class="pb-2">Now</th></tr></thead><tbody>' + trs + '</tbody></table></div>' +
       (PROFILE.detail ? '<p class="text-xs text-gray-500 mt-3">Rows marked "Saved to the details page" are stored with the new record; check them afterwards on its Details page.</p>' : '') +
