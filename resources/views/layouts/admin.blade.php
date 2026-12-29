@@ -116,7 +116,7 @@
 
                 {{-- Report Management Accordion --}}
                 @php
-                    $isReportMgmtActive = request()->is('admin/price-trackers*') || request()->is('admin/trade-datasets*') || (request()->is('admin/arena*') && !request()->is('admin/arena-leads*'));
+                    $isReportMgmtActive = request()->is('admin/price-trackers*') || request()->is('admin/trade-datasets*') || (request()->is('admin/arena*') && !request()->is('admin/arena-leads*')) || (request()->is('admin/capacity-atlas*') && !request()->is('admin/capacity-atlas-leads*'));
                 @endphp
                 <div>
                     <button
@@ -140,6 +140,7 @@
                         <a href="{{ url('/admin/price-trackers') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/price-trackers*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Price Trackers</a>
                         <a href="{{ url('/admin/trade-datasets') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/trade-datasets*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Trade Data</a>
                         <a href="{{ url('/admin/arena') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ (request()->is('admin/arena*') && !request()->is('admin/arena-leads*')) ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Arena</a>
+                        <a href="{{ url('/admin/capacity-atlas') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ (request()->is('admin/capacity-atlas*') && !request()->is('admin/capacity-atlas-leads*')) ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Capacity Atlas</a>
                     </div>
                 </div>
 
@@ -229,7 +230,7 @@
 
                 {{-- Contact Accordion --}}
                 @php
-                    $isContactActive = request()->is('admin/contact-us') || request()->is('admin/request-form') || request()->is('admin/blog-requests') || request()->is('admin/newsletters') || request()->is('admin/price-tracker-leads*') || request()->is('admin/trade-data-leads*') || request()->is('admin/arena-leads*');
+                    $isContactActive = request()->is('admin/contact-us') || request()->is('admin/request-form') || request()->is('admin/blog-requests') || request()->is('admin/newsletters') || request()->is('admin/price-tracker-leads*') || request()->is('admin/trade-data-leads*') || request()->is('admin/arena-leads*') || request()->is('admin/capacity-atlas-leads*');
                 @endphp
                 <div>
                     <button
@@ -258,6 +259,7 @@
                         <a href="{{ url('/admin/price-tracker-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/price-tracker-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Price Tracker Leads @if(($newLeads['price'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['price'] }}</span>@endif</a>
                         <a href="{{ url('/admin/trade-data-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/trade-data-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Trade Data Leads @if(($newLeads['trade'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['trade'] }}</span>@endif</a>
                         <a href="{{ url('/admin/arena-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/arena-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Arena Leads @if(($newLeads['arena'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['arena'] }}</span>@endif</a>
+                        <a href="{{ url('/admin/capacity-atlas-leads') }}" class="relative flex items-center px-12 py-2.5 rounded-lg text-sm transition-all duration-200 {{ request()->is('admin/capacity-atlas-leads*') ? 'text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 font-medium !text-indigo-400 router-active-item' : 'text-white hover:text-white hover:bg-white/5' }}">Capacity Atlas Leads @if(($newLeads['capacity'] ?? 0) > 0)<span class="ml-auto mr-2 min-w-[1.25rem] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-rose-500 text-white text-[10px] font-bold">{{ $newLeads['capacity'] }}</span>@endif</a>
                     </div>
                 </div>
 

@@ -40,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
                 'price' => \App\Models\PriceTrackerLead::class,
                 'trade' => \App\Models\TradeDataLead::class,
                 'arena' => \App\Models\ArenaLead::class,
+                'capacity' => \App\Models\CapacityLead::class,
             ] as $key => $model) {
                 try {
                     $new[$key] = $model::where('status', 'new')->count();

@@ -21,6 +21,8 @@ use App\Models\BlogRequest;
 use App\Models\PriceTrackerLead;
 use App\Models\TradeDataLead;
 use App\Models\ArenaLead;
+use App\Models\CapacityLead;
+use App\Models\CapacityProduct;
 use App\Models\ReportPurchase;
 use Carbon\Carbon;
 
@@ -37,6 +39,7 @@ class DashboardController extends Controller
             'Price Tracker' => [PriceTrackerLead::class, '/admin/price-tracker-leads'],
             'Trade Data' => [TradeDataLead::class, '/admin/trade-data-leads'],
             'Arena' => [ArenaLead::class, '/admin/arena-leads'],
+            'Capacity Atlas' => [CapacityLead::class, '/admin/capacity-atlas-leads'],
         ];
 
         $leads = [];
@@ -60,6 +63,7 @@ class DashboardController extends Controller
             'priceTrackers' => PriceTracker::count(),
             'tradeDatasets' => TradeDataset::count(),
             'arenaMarkets' => ArenaMarket::count(),
+            'capacityProducts' => CapacityProduct::count(),
             'totalLeads' => array_sum(array_column($leads, 'total')),
             'weekLeads' => array_sum(array_column($leads, 'week')),
             'purchases' => ReportPurchase::count(),
@@ -89,6 +93,7 @@ class DashboardController extends Controller
             'Price Tracker' => [PriceTrackerLead::class, '/admin/price-tracker-leads'],
             'Trade Data' => [TradeDataLead::class, '/admin/trade-data-leads'],
             'Arena' => [ArenaLead::class, '/admin/arena-leads'],
+            'Capacity Atlas' => [CapacityLead::class, '/admin/capacity-atlas-leads'],
         ] as $label => [$model, $url]) {
             $byStatus = $model::select('status', DB::raw('COUNT(*) as c'))->groupBy('status')->pluck('c', 'status')->all();
             $total = array_sum($byStatus);
@@ -123,6 +128,7 @@ class DashboardController extends Controller
             ['label' => 'Price trackers not updated in 30 days', 'count' => PriceTracker::where('updated_at', '<', $staleCutoff)->count(), 'url' => '/admin/price-trackers'],
             ['label' => 'Trade datasets not updated in 30 days', 'count' => TradeDataset::where('updated_at', '<', $staleCutoff)->count(), 'url' => '/admin/trade-datasets'],
             ['label' => 'Arena markets not updated in 30 days', 'count' => ArenaMarket::where('updated_at', '<', $staleCutoff)->count(), 'url' => '/admin/arena'],
+            ['label' => 'Capacity Atlas products not updated in 30 days', 'count' => CapacityProduct::where('updated_at', '<', $staleCutoff)->count(), 'url' => '/admin/capacity-atlas'],
         ];
 
         $recentPurchases = ReportPurchase::with('reportDetail')->latest()->take(5)->get();

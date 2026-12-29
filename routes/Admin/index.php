@@ -22,4 +22,5 @@ require __DIR__ . '/seo.php';
 require __DIR__ . '/price-trackers.php';
 require __DIR__ . '/trade-data.php';
 require __DIR__ . '/arena.php';
+require __DIR__ . '/capacity-atlas.php';
 require __DIR__ . '/word-import.php';

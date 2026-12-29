@@ -20,6 +20,7 @@ include 'User/checkout.php';//checkout and purchase page urls
 include 'User/pricetracker.php';//price tracker hub /price-tracker
 include 'User/tradedata.php';//trade data portal /trade-data
 include 'User/arena.php';//Epignosis Arena /arena
+include 'User/capacityatlas.php';//Epignosis Capacity Atlas /capacity-atlas
 include 'Paypal/index.php';
 
 

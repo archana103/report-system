@@ -23,6 +23,7 @@
       <a href="/price-tracker">Price Tracker</a>
       <a href="/trade-data">Trade Data</a>
       <a href="/arena">Arena</a>
+      <a href="/capacity-atlas">Capacity Atlas</a>
       <a href="/blogs">Blogs</a>
     </nav>
     <nav class="sf-col sf-links" aria-label="More links">
